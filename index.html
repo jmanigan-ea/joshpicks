@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JoshPicks</title>
 <meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0b1c">
+<meta name="apple-mobile-web-app-title" content="JoshPicks">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>:root{--font-anthropic-sans: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif} html,body{margin:0;background:#0b0b1c} [hidden]{display:none !important}</style>
 <style>
   .pp-wrap { --bg: #0b0b1c; --card: #14142a; --pill: #1d1d38; --line: #2a2a4a; --mute: #9aa0b8; --yel: #60a5fa; --grn: #22c55e; --red: #f87171; --pur: #8b5cf6; background: var(--bg); color: #ffffff; font-family: var(--font-anthropic-sans); max-width: 1000px; margin: 0 auto; padding: 16px 14px 28px; border-radius: 18px; display: flex; flex-direction: column; gap: 18px; position: relative; }
@@ -30,7 +36,7 @@
   .pp-gf { display: flex; justify-content: space-between; gap: 6px; margin-top: 12px; padding: 9px 14px; background: rgba(255,255,255,0.05); font-size: 13px; color: var(--mute); }
   .pp-yel { color: var(--yel); }
   .pp-cnt { grid-column: 1 / -1; font-size: 13px; color: var(--mute); margin: -2px 2px 0; }
-  .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; align-items: start; }
+  .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; align-items: stretch; }
   .pp-card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; }
   .pp-card.pp-open { grid-column: span 2; border-color: var(--pur); }
   .pp-ch { position: relative; height: 92px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #2a2a4a 0%, var(--card) 100%); }
@@ -146,7 +152,9 @@
   .pp-lg.pp-v .pp-lg-i { color: var(--mute); }
   .pp-lg-b { flex: 1; min-width: 0; line-height: 1.4; }
   .pp-lg-b b { color: #ffffff; }
-  .pp-sugrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .pp-sugrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+  .pp-sugrid .pp-tk { display: flex; flex-direction: column; }
+  .pp-sugrid .pp-tk .pp-close { margin-top: auto; }
   .pp-sugrid .pp-tk { margin-bottom: 0; padding: 10px 10px; }
   .pp-sugrid .pp-tk-t { font-size: 14px; }
   .pp-sugrid .pp-lg { font-size: 12px; gap: 5px; }
@@ -809,13 +817,26 @@ const dash = (() => {
     d.appendChild(mk('div', 'pp-dm pp-fl', r.flags ? r.flags : 'No flags'));
     d.appendChild(buildAll(r));
     c.appendChild(d);
-    c.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('.pp-det')) return; c.classList.toggle('pp-open'); });
+    c.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('.pp-det')) return; c.classList.toggle('pp-open'); requestAnimationFrame(eqAll); });
     const closer = mk('button', 'pp-close', 'Close');
     closer.type = 'button';
-    closer.onclick = (ev) => { ev.stopPropagation(); c.classList.remove('pp-open'); };
+    closer.onclick = (ev) => { ev.stopPropagation(); c.classList.remove('pp-open'); requestAnimationFrame(eqAll); };
     d.appendChild(closer);
     return c;
   };
+
+  const eqH = (boxSel, cardSel) => {
+    const box = document.querySelector(boxSel); if (!box) return;
+    const cs = [...box.querySelectorAll(cardSel)].filter((c) => !c.classList.contains('pp-open'));
+    cs.forEach((c) => { c.style.minHeight = ''; });
+    if (box.offsetParent === null) return;
+    const mx = cs.reduce((m, c) => Math.max(m, c.offsetHeight), 0);
+    if (mx) cs.forEach((c) => { c.style.minHeight = mx + 'px'; });
+  };
+  const eqAll = () => { eqH('[data-draw="pickGrid"]', '.pp-card'); eqH('[data-draw="sugCards"]', '.pp-tk'); };
+  window.addEventListener('resize', () => requestAnimationFrame(eqAll));
+  window.addEventListener('load', () => setTimeout(eqAll, 300));
+  window.setTimeout(eqAll, 600);
 
   dash.draw('pickGrid', (box) => {
     box.replaceChildren();
@@ -863,6 +884,7 @@ const dash = (() => {
       m.onclick = () => { st.shown += 50; dash.draw('pickGrid'); };
       box.appendChild(m);
     }
+    requestAnimationFrame(eqAll);
   });
 
 
@@ -1178,6 +1200,7 @@ const dash = (() => {
       c.appendChild(cp);
       box.appendChild(c);
     });
+    requestAnimationFrame(eqAll);
   });
   const showPage = (p) => {
     [['picks', 'pp-pg-picks'], ['perf', 'pp-pg-perf'], ['tix', 'pp-pg-tix'], ['sug', 'pp-pg-sug']].forEach(([k, id]) => { const e = document.getElementById(id); if (e) e.hidden = p !== k; });
@@ -1185,6 +1208,7 @@ const dash = (() => {
     const hl = document.getElementById('pp-headline'); if (hl) hl.hidden = p !== 'picks';
     const qq = document.getElementById('pp-q'); if (qq) qq.hidden = p !== 'picks';
     const pt = document.getElementById('pp-pgtitle'); if (pt) pt.hidden = p !== 'sug';
+    requestAnimationFrame(eqAll);
     const top = document.getElementById('pp-top'); if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   document.querySelectorAll('[data-pg]').forEach((b) => b.addEventListener('click', () => showPage(b.getAttribute('data-pg'))));
