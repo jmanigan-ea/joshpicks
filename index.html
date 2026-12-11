@@ -155,6 +155,7 @@
   .pp-sugrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
   .pp-sugrid .pp-tk { display: flex; flex-direction: column; }
   .pp-sugrid .pp-tk .pp-close { margin-top: auto; }
+  .pp-card .pp-bt { margin-top: auto; }
   .pp-sugrid .pp-tk { margin-bottom: 0; padding: 10px 10px; }
   .pp-sugrid .pp-tk-t { font-size: 14px; }
   .pp-sugrid .pp-lg { font-size: 12px; gap: 5px; }
@@ -833,7 +834,7 @@ const dash = (() => {
     const mx = cs.reduce((m, c) => Math.max(m, c.offsetHeight), 0);
     if (mx) cs.forEach((c) => { c.style.minHeight = mx + 'px'; });
   };
-  const eqAll = () => { eqH('[data-draw="pickGrid"]', '.pp-card'); eqH('[data-draw="sugCards"]', '.pp-tk'); };
+  const eqAll = () => {};
   window.addEventListener('resize', () => requestAnimationFrame(eqAll));
   window.addEventListener('load', () => setTimeout(eqAll, 300));
   window.setTimeout(eqAll, 600);
