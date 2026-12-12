@@ -579,6 +579,7 @@ const dash = (() => {
   const base = (skipGame) => {
     const q = st.q.trim().toLowerCase();
     return rowsOf().filter((r) =>
+      !started(r.tip) &&
       (!st.stat || r.stat === st.stat) &&
       (skipGame || !st.games.size || st.games.has(r.game)) &&
       (!q || r.player.toLowerCase().includes(q)) &&
@@ -644,7 +645,7 @@ const dash = (() => {
     if (g.status !== 'ok') return;
     const rows = base(true);
     const games = new Map();
-    g.data.forEach((r) => { if (!games.has(r.game)) games.set(r.game, { game: r.game, team: r.team, opp: r.opp, tip: r.tip, n: 0 }); });
+    g.data.forEach((r) => { if (!started(r.tip) && !games.has(r.game)) games.set(r.game, { game: r.game, team: r.team, opp: r.opp, tip: r.tip, n: 0 }); });
     rows.forEach((r) => { games.get(r.game).n += 1; });
     [...games.values()].sort((a, b) => started(a.tip) - started(b.tip) || tipMin(a.tip) - tipMin(b.tip) || a.game.localeCompare(b.game)).forEach((gm) => {
       const b = mk('button', 'pp-game' + (st.games.has(gm.game) ? ' pp-on' : ''));
@@ -968,7 +969,7 @@ const dash = (() => {
     if (g.status !== 'ok') return;
     const rows = base(true);
     const games = new Map();
-    g.data.forEach((r) => { if (!games.has(r.game)) games.set(r.game, { game: r.game, team: r.team, opp: r.opp, tip: r.tip, n: 0 }); });
+    g.data.forEach((r) => { if (!started(r.tip) && !games.has(r.game)) games.set(r.game, { game: r.game, team: r.team, opp: r.opp, tip: r.tip, n: 0 }); });
     rows.forEach((r) => { games.get(r.game).n += 1; });
     [...games.values()].sort((a, b) => started(a.tip) - started(b.tip) || tipMin(a.tip) - tipMin(b.tip) || a.game.localeCompare(b.game)).forEach((gm) => {
       const b = mk('button', 'pp-sc' + (st.games.has(gm.game) ? ' pp-on' : ''));
