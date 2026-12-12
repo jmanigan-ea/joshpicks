@@ -402,7 +402,7 @@ const dash = (() => {
   dash.loader('props', {
     description: 'Turns each compact row of the file into one object per prop and adds the game label, row key, pull time and last-game-vs-opponent text.',
     fn: ({ answer }) => {
-      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps'];
+      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist'];
       const rows = answer.rows.map((r) => {
         const o = {};
         cols.forEach((c, i) => { o[c] = r[i]; });
@@ -427,7 +427,7 @@ const dash = (() => {
         rows: rows,
         meta: [
           { label: 'Lines', value: 'PrizePicks API Playground, standard tier, NBA, read 2026-12-11' },
-          { label: 'Game logs', value: 'ESPN public player game logs, 2026-27 regular season' },
+          { label: 'Game logs', value: 'ESPN public player game logs, 2026-27 regular season, plus 2025-26 and 2024-25 for past matchups; starter flags from ESPN box scores' },
           { label: 'Last vs this team', value: 'Most recent 2026-27 regular season game by the player against tonight\'s opponent, from the same ESPN logs, scored with the same stat formula as the line' },
           
           { label: 'Injuries', value: 'ESPN injury report' },
@@ -815,6 +815,8 @@ const dash = (() => {
     m3.appendChild(document.createTextNode('Last 10, newest first: '));
     num(m3, r, 'last10');
     d.appendChild(m3);
+    if (r.role) d.appendChild(mk('div', 'pp-dm', 'Role: ' + r.role));
+    if (r.hist) d.appendChild(mk('div', 'pp-dm', r.hist));
     d.appendChild(mk('div', 'pp-dm pp-flg', r.flags ? r.flags : 'No flags'));
     d.appendChild(buildAll(r));
     c.appendChild(d);
