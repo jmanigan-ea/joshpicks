@@ -320,7 +320,7 @@
     <p>Last vs this team is the player's most recent game this season against tonight's opponent: the stat total, whether it went over or under today's line, and the date. A check mark means it went the pick's way. One game is a small sample.</p>
     <p>High needs a raw model prob of 66% or more (72% for Less), 15 or more games, a last-10 hit rate of 70% or more, a season hit rate of 60% or more and no flags. Medium needs raw 60% or more, 10 or more games, a last-10 hit rate of 60% or more and a season hit rate of 50% or more. Less picks are held to a higher bar and forced to Low when a teammate is out. Everything else is Low. Cards are ranked by confidence, then last-10 hit rate, then season hit rate, then model prob.</p>
     <p>Every standard-tier line for a supported stat is listed, so each stat tab shows every player with a line, not just the best picks. Goblin and demon alternate lines are left out. Blocks, assists, FG attempted and 2-pointers attempted are watch stats: they are shown with their numbers but never rated above Low. A gap of more than 30% between projection and line is flagged and forced to Low. Players ruled Out are hidden.</p>
-    <p>Model limits: graded on one night so far (about 50% overall, High 5 of 8), opponent and pace adjustment is a simple version (half weight on the opponent's allowed rate per 100 possessions, 40% on pace, no rest days or home court yet), a rough usage boost when teammates are out (half of their per-game production spread by minutes) plus the Teammate out flag, no sportsbook line check, rest days are approximate.</p>
+    <p>Model limits: graded on one night so far (about 50% overall, High 5 of 8), opponent and pace adjustment is a simple version (half weight on the opponent's allowed rate per 100 possessions, 40% on pace, no rest days or home court yet), a usage boost when teammates are out (blend of the player's own with-and-without-teammate games and a rough half-of-production rule, weighted by how many games without) plus the Teammate out flag, no sportsbook line check, rest days are approximate.</p>
   </details>
 
   </div>
@@ -775,7 +775,7 @@ const dash = (() => {
     c.appendChild(pj);
     const why = (() => {
       const f = r.flags || '';
-      const m = [[/Large gap/, 'large gap'], [/Watch stat/, 'watch stat'], [/Small sample/, 'small sample'], [/Low minutes/, 'low minutes'], [/Minutes shift/, 'minutes shift'], [/Day-To-Day/, 'day-to-day'], [/Teammate out/, 'teammate out']];
+      const m = [[/Large gap/, 'large gap'], [/Watch stat/, 'watch stat'], [/Small sample/, 'small sample'], [/Low minutes/, 'low minutes'], [/Minutes shift/, 'minutes shift'], [/Day-To-Day/, 'day-to-day'], [/Teammate out/, 'teammate out'], [/Small split/, 'small split']];
       const hit = m.filter(([re]) => re.test(f)).map(([, t]) => t);
       if (hit.length) return hit.slice(0, 2).join(', ');
       return r.conf === 'Low' ? 'below Medium bar' : '';
