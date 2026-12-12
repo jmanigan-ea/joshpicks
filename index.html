@@ -713,12 +713,13 @@ const dash = (() => {
     return wrap;
   };
 
-  const buildAll = (r) => {
+  const buildAll = (r, onPick) => {
     const box = mk('div', 'pp-all');
-    box.appendChild(mk('div', 'pp-all-t', 'All picks for ' + r.player + ', best first'));
+    box.appendChild(mk('div', 'pp-all-t', 'All picks for ' + r.player + ', best first. Tap one to open it in this card.'));
     const R2 = { High: 2, Medium: 1, Low: 0 };
     rowsOf().filter((x) => x.player === r.player).sort((a, b) => (R2[b.conf] - R2[a.conf]) || (nv(b.hit10) - nv(a.hit10)) || (nv(b.prob) - nv(a.prob))).forEach((x) => {
       const row = mk('div', 'pp-ar' + (x.id === r.id ? ' pp-cur' : ''));
+      if (onPick && x.id !== r.id) { row.style.cursor = 'pointer'; row.onclick = (ev) => { ev.stopPropagation(); onPick(x); }; }
       const top = mk('div', 'pp-ar-t');
       top.appendChild(mk('span', 'pp-ar-s ' + (x.side === 'More' ? 'pp-up' : 'pp-dn'), (x.side === 'More' ? '↑ More ' : '↓ Less ') + x.line + ' ' + x.stat));
       top.appendChild(mk('span', 'pp-ar-c pp-c-' + x.conf, x.conf === 'Medium' ? 'MED' : x.conf.toUpperCase()));
@@ -818,7 +819,7 @@ const dash = (() => {
     if (r.role) d.appendChild(mk('div', 'pp-dm', 'Role: ' + r.role));
     if (r.hist) d.appendChild(mk('div', 'pp-dm', r.hist));
     d.appendChild(mk('div', 'pp-dm pp-flg', r.flags ? r.flags : 'No flags'));
-    d.appendChild(buildAll(r));
+    d.appendChild(buildAll(r, (x) => { const nc = buildCard(x, rank); nc.classList.add('pp-open'); c.replaceWith(nc); requestAnimationFrame(eqAll); try { nc.scrollIntoView({ block: 'start' }); } catch (e) {} }));
     c.appendChild(d);
     c.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('.pp-det')) return; c.classList.toggle('pp-open'); requestAnimationFrame(eqAll); });
     const closer = mk('button', 'pp-close', 'Close');
