@@ -72,7 +72,7 @@
   .pp-dm { font-size: 13px; color: #d4d7e5; line-height: 1.5; margin-top: 4px; }
   .pp-dm .pp-vs-yes { color: #4ade80; font-weight: 700; }
   .pp-dm .pp-vs-no { color: var(--red); font-weight: 700; }
-  .pp-dm.pp-fl { color: var(--yel); }
+  .pp-dm.pp-flg { color: var(--yel); }
   .pp-more-btn { grid-column: 1 / -1; font: inherit; font-size: 15px; font-weight: 700; color: #ffffff; background: var(--pill); border: 2px solid var(--line); border-radius: 999px; padding: 13px; cursor: pointer; }
   .pp-msg { grid-column: 1 / -1; color: var(--mute); padding: 20px 4px; }
   .pp-sec { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
@@ -815,7 +815,7 @@ const dash = (() => {
     m3.appendChild(document.createTextNode('Last 10, newest first: '));
     num(m3, r, 'last10');
     d.appendChild(m3);
-    d.appendChild(mk('div', 'pp-dm pp-fl', r.flags ? r.flags : 'No flags'));
+    d.appendChild(mk('div', 'pp-dm pp-flg', r.flags ? r.flags : 'No flags'));
     d.appendChild(buildAll(r));
     c.appendChild(d);
     c.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('.pp-det')) return; c.classList.toggle('pp-open'); requestAnimationFrame(eqAll); });
