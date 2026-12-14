@@ -404,7 +404,7 @@ const dash = (() => {
 </script>
 <script>
 (function () {
-  const st = { win: 'L10', sweep: false, tab: 'pop', stat: '', games: new Set(), q: '', conf: '', inj: false, shown: 50 };
+  const st = { vsf: '', win: 'L10', sweep: false, tab: 'pop', stat: '', games: new Set(), q: '', conf: '', inj: false, shown: 50 };
   const TC = { ATL:'#C8102E', BOS:'#007A33', BKN:'#2b2b2b', CHA:'#00788C', CHI:'#CE1141', CLE:'#860038', DAL:'#00538C', DEN:'#0E2240', DET:'#C8102E', GSW:'#1D428A', HOU:'#CE1141', IND:'#002D62', LAC:'#C8102E', LAL:'#552583', MEM:'#5D76A9', MIA:'#98002E', MIL:'#00471B', MIN:'#236192', NOP:'#0C2340', NYK:'#006BB6', OKC:'#007AC1', ORL:'#0077C0', PHI:'#006BB6', PHX:'#E56020', POR:'#E03A3E', SAC:'#5A2D81', SAS:'#8a8d8f', TOR:'#CE1141', UTA:'#4a2a85', WAS:'#E31837' };
   const STARS = ['Luka Doncic','Anthony Edwards','LaMelo Ball','Cade Cunningham','Kawhi Leonard','Paolo Banchero','Jalen Williams','Chet Holmgren','Lauri Markkanen','Jimmy Butler III','Evan Mobley','Jaylen Brown','Kon Knueppel','Jalen Duren','Myles Turner','Kristaps Porzingis','Jaren Jackson Jr.','Bradley Beal','Zach LaVine','Dereck Lively II','RJ Barrett'];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -562,7 +562,7 @@ const dash = (() => {
     const cp = document.getElementById('pp-conf-pills'); if (cp) cp.hidden = f;
     ['tabs', 'statPills', 'confPills', 'gameRow', 'gameSheet', 'pickGrid', 'favGrid'].forEach((n) => dash.draw(n));
   };
-  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Top 20 players'], ['fav', 'Favorites']];
+  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Top 20 players'], ['vs', 'Vs opponent'], ['fav', 'Favorites']];
   dash.draw('tabs', (box) => {
     box.replaceChildren();
     TABS.forEach(([k, label]) => {
@@ -882,9 +882,19 @@ const dash = (() => {
     if (g.status !== 'ok') { return; }
     const srt = (a, b) => (R[b.conf] - R[a.conf]) || (cov(b).pct - cov(a).pct) || (nv(b.hit10) - nv(a.hit10)) || (nv(b.hit_season) - nv(a.hit_season)) || (nv(b.prob) - nv(a.prob));
     if (st.tab === 'vs') {
-      const vr = base(false).filter((r) => r.vs_n > 0).sort((a, b) => ((b.vs_hit === 'yes') - (a.vs_hit === 'yes')) || srt(a, b));
-      if (!vr.length) { box.appendChild(mk('p', 'pp-msg', 'No picks with a prior game against tonight\'s opponent.')); return; }
-      box.appendChild(mk('div', 'pp-cnt', 'Showing ' + Math.min(st.shown, vr.length) + ' of ' + vr.length + ' picks that have faced tonight\'s opponent this season. Green means the last meeting went the pick\'s way.'));
+      const vall = base(false).filter((r) => r.vs_n > 0);
+      const cnt = (k) => vall.filter((r) => r.vs_hit === k).length;
+      const pr = mk('div', 'pp-pills');
+      [['', 'All (' + vall.length + ')'], ['yes', 'Covered (' + cnt('yes') + ')'], ['no', 'Not covered (' + cnt('no') + ')']].forEach(([k, label]) => {
+        const bt = mk('button', 'pp-pill' + (st.vsf === k ? ' pp-on' : ''), label);
+        bt.type = 'button';
+        bt.onclick = () => { st.vsf = k; st.shown = 50; dash.draw('pickGrid'); };
+        pr.appendChild(bt);
+      });
+      box.appendChild(pr);
+      const vr = vall.filter((r) => !st.vsf || r.vs_hit === st.vsf).sort((a, b) => srt(a, b));
+      if (!vr.length) { box.appendChild(mk('p', 'pp-msg', 'No picks match this filter.')); return; }
+      box.appendChild(mk('div', 'pp-cnt', 'Showing ' + Math.min(st.shown, vr.length) + ' of ' + vr.length + ' picks that have faced tonight\'s opponent this season. Covered means the last meeting went the pick\'s way, so a More pick covered if he went over, a Less pick if he went under.'));
       vr.slice(0, st.shown).forEach((r) => {
         const c = mk('div', 'pp-vsc' + (r.vs_hit === 'yes' ? ' pp-y' : r.vs_hit === 'no' ? ' pp-n' : ''));
         const t = mk('div', 'pp-vsc-n');
