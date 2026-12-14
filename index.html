@@ -71,6 +71,9 @@
   .pp-dg b.pp-cold { color: var(--red); }
   .pp-vsc-d { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
   .pp-vsc-g { font-size: 13px; line-height: 1.6; color: #d4d7e5; }
+  .pp-fav-d { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .pp-fav-g { font-size: 13px; line-height: 1.5; color: #ffffff; margin-top: 6px; }
+  .pp-fav-q { font-size: 12px; line-height: 1.5; color: #d4d7e5; }
   .pp-dm { font-size: 13px; color: #d4d7e5; line-height: 1.5; margin-top: 4px; }
   .pp-dm .pp-vs-yes { color: #4ade80; font-weight: 700; }
   .pp-dm .pp-vs-no { color: var(--red); font-weight: 700; }
@@ -375,7 +378,7 @@
 // Standalone runtime: stands in for the claude.ai artifact "dash" API so the same page code runs on any static host.
 const dash = (() => {
   const loaders = {}, calcs = {}, draws = {}, cache = {};
-  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json' };
+  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json' };
   const run = (n) => { const f = draws[n]; if (!f) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { f(el); } catch (e) { console.error('draw ' + n, e); } }); };
   const api = {
     loader(n, o) { loaders[n] = o; },
@@ -506,6 +509,22 @@ const dash = (() => {
       return { columns: ['game','home','away','tip','net_home','net_away','rest_home','rest_away'], rows: rows, meta: [
         { label: 'Net rating', value: 'Points scored minus allowed per 100 possessions, 2026-27 regular season, from ESPN box scores' },
         { label: 'Rest', value: 'Days off since the team last played' }
+      ] };
+    }
+  });
+
+  dash.loader('h2h', {
+    description: 'Turns the head-to-head file into one object per past game between two teams, with the score and points by quarter.',
+    fn: ({ answer }) => {
+      const rows = [];
+      Object.keys(answer.games).forEach((k) => {
+        answer.games[k].forEach((g) => {
+          const teams = Object.keys(g.q);
+          rows.push({ game: k, date: g.d, season: g.s, home: g.home, away: teams.find((t) => t !== g.home), q: g.q, t: g.t });
+        });
+      });
+      return { columns: ['game','date','season','home','away','q','t'], rows: rows, meta: [
+        { label: 'Source', value: 'ESPN box scores for every regular season game between the two teams, 2026-27 and the two seasons before' }
       ] };
     }
   });
@@ -1003,6 +1022,38 @@ const dash = (() => {
       bar.appendChild(i1); bar.appendChild(i2); c.appendChild(bar);
       c.appendChild(mk('span', 'pp-fav-tag', f.even ? 'TOSS-UP · ' + f.tip + ' CT' : 'LEAN ' + f.fav + ' · ' + f.tip + ' CT'));
       c.appendChild(mk('div', 'pp-fav-w', f.reason));
+      c.appendChild(mk('div', 'pp-fav-w', 'Tap for past games between these teams'));
+      const dt = mk('div', 'pp-fav-d');
+      dt.hidden = true;
+      c.appendChild(dt);
+      c.style.cursor = 'pointer';
+      c.onclick = () => {
+        dt.hidden = !dt.hidden;
+        if (dt.hidden || dt.childNodes.length) return;
+        const h = dash.data('h2h');
+        if (h.status !== 'ok') { dt.appendChild(mk('p', 'pp-msg', h.status === 'loading' ? 'Loading past games…' : 'Past games did not load.')); return; }
+        const gs = h.data.filter((x) => x.game === f.game).sort((x, y) => y.date.localeCompare(x.date));
+        if (!gs.length) { dt.appendChild(mk('p', 'pp-msg', 'These teams have not played in the last three seasons.')); return; }
+        const lab = { 2027: 'this season', 2026: 'last season', 2025: '2 seasons ago' };
+        const wins = {}; let sumT = 0; const qs = [0, 0, 0, 0], qn = [0, 0, 0, 0];
+        gs.forEach((g) => {
+          const d = g.date.split('-');
+          const ta = g.t[g.away], th = g.t[g.home], win = th > ta ? g.home : g.away;
+          wins[win] = (wins[win] || 0) + 1; sumT += ta + th;
+          dt.appendChild(mk('div', 'pp-fav-g', MON[Number(d[1]) - 1] + ' ' + Number(d[2]) + ' (' + (lab[g.season] || g.season) + '): ' + g.away + ' ' + ta + ' at ' + g.home + ' ' + th + ', ' + win + ' won. Total ' + (ta + th) + '.'));
+          const n = Math.max(g.q[g.home].length, g.q[g.away].length);
+          const parts = [];
+          for (let i = 0; i < n; i++) {
+            const a = g.q[g.away][i], hh = g.q[g.home][i];
+            const nm = i < 4 ? 'Q' + (i + 1) : (i === 4 ? 'OT' : 'OT' + (i - 3));
+            parts.push(nm + ' ' + g.away + ' ' + a + ', ' + g.home + ' ' + hh + ' (' + (a + hh) + ')');
+            if (i < 4) { qs[i] += a + hh; qn[i] += 1; }
+          }
+          dt.appendChild(mk('div', 'pp-fav-q', parts.join(' · ')));
+        });
+        const rec = Object.keys(wins).map((t) => t + ' ' + wins[t]).join(', ');
+        dt.appendChild(mk('div', 'pp-fav-g', 'Last ' + gs.length + ' meetings: ' + rec + ' wins. Average total ' + (Math.round(sumT / gs.length * 10) / 10) + '. Average points by quarter (both teams): ' + qs.map((x, i) => qn[i] ? 'Q' + (i + 1) + ' ' + (Math.round(x / qn[i] * 10) / 10) : '').filter(Boolean).join(', ') + '.'));
+      };
       box.appendChild(c);
     });
   });
