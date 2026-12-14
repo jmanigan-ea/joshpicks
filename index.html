@@ -806,11 +806,25 @@ const dash = (() => {
   let lastY = 0;
   document.addEventListener('click', (ev) => { lastY = ev.clientY + (window.scrollY || 0); }, true);
   const mountOv = (ov, md, anchor) => {
-    const host = anchor && anchor.parentNode ? anchor.parentNode : (document.querySelector('.pp-wrap') || document.body);
-    host.style.position = 'relative';
-    host.appendChild(ov);
-    const y = anchor ? anchor.offsetTop : 0;
-    md.style.marginTop = Math.max(0, Math.min(y - 40, host.offsetHeight - 560)) + 'px';
+    const wrap = document.querySelector('.pp-wrap') || document.body;
+    wrap.style.position = 'relative';
+    wrap.appendChild(ov);
+    md.style.visibility = 'hidden';
+    const place = (cy) => {
+      const wr = wrap.getBoundingClientRect();
+      const y = cy - wr.top - md.offsetHeight / 2;
+      md.style.marginTop = Math.max(8, Math.min(y, wr.height - md.offsetHeight - 8)) + 'px';
+      md.style.visibility = '';
+    };
+    const fallback = () => place(window.innerHeight / 2);
+    try {
+      const io = new IntersectionObserver((es) => {
+        io.disconnect();
+        const r = es[0].intersectionRect;
+        if (r && r.height > 0) place(r.top + r.height / 2); else fallback();
+      });
+      io.observe(wrap);
+    } catch (e) { fallback(); }
   };
   const vsGames = (r) => {
     const gl = (r.vs_games ? String(r.vs_games).split(';') : []).map((x) => x.split(':')).filter((x) => x.length === 2).map(([d, v]) => ({ d: d, v: Number(v) }));
