@@ -59,8 +59,8 @@
   .pp-dg b.pp-cold { color: var(--red); }
   .pp-vsc-d { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
   .pp-vsc-g { font-size: 13px; line-height: 1.6; color: #d4d7e5; }
-  .pp-ov { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 12px; }
-  .pp-md { background: var(--card, #1a1d2b); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 560px; max-height: 85vh; overflow: auto; padding: 14px; }
+  .pp-ov { position: absolute; inset: 0; background: rgba(0,0,0,.65); z-index: 50; padding: 0 12px; border-radius: 18px; }
+  .pp-md { background: var(--card, #1a1d2b); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 560px; max-height: 620px; overflow: auto; padding: 14px; margin: 0 auto; }
   .pp-md-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .pp-md-t { font-size: 20px; font-weight: 800; color: #ffffff; }
   .pp-md-x { font: inherit; font-size: 24px; line-height: 1; color: #ffffff; background: var(--pill); border: 0; border-radius: 999px; width: 34px; height: 34px; cursor: pointer; }
@@ -795,6 +795,16 @@
     return box;
   };
 
+  let lastY = 0;
+  document.addEventListener('click', (ev) => { lastY = ev.clientY + (window.scrollY || 0); }, true);
+  const mountOv = (ov, md) => {
+    const wrap = document.querySelector('.pp-wrap') || document.body;
+    wrap.appendChild(ov);
+    const wr = wrap.getBoundingClientRect(), wTop = wr.top + (window.scrollY || 0);
+    const top = Math.max(8, Math.min(lastY - wTop - 100, wr.height - 640));
+    md.style.marginTop = top + 'px';
+    try { md.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  };
   const vsGames = (r) => {
     const gl = (r.vs_games ? String(r.vs_games).split(';') : []).map((x) => x.split(':')).filter((x) => x.length === 2).map(([d, v]) => ({ d: d, v: Number(v) }));
     if (!gl.length && r.vs_val !== null && r.vs_val !== undefined) gl.push({ d: r.vs_date, v: Number(r.vs_val) });
@@ -827,7 +837,7 @@
     return row;
   };
   const openPick = (r, rank, host) => {
-    const old = host.querySelector('.pp-ov'); if (old) old.remove();
+    document.querySelectorAll('.pp-ov').forEach((e) => e.remove());
     const ov = mk('div', 'pp-ov');
     const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
     const esc = (ev) => { if (ev.key === 'Escape') close(); };
@@ -953,7 +963,7 @@
       });
       md.appendChild(os);
     }
-    ov.appendChild(md); host.appendChild(ov);
+    ov.appendChild(md); mountOv(ov, md);
   };
 
   const buildCard = (r, rank) => {
@@ -1059,7 +1069,7 @@
         if (!gl.length && r.vs_val !== null && r.vs_val !== undefined) gl.push([r.vs_date, String(r.vs_val)]);
         c.style.cursor = 'pointer';
         c.onclick = () => {
-          const old = box.querySelector('.pp-ov'); if (old) old.remove();
+          document.querySelectorAll('.pp-ov').forEach((e) => e.remove());
           const ov = mk('div', 'pp-ov');
           const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
           const esc = (ev) => { if (ev.key === 'Escape') close(); };
@@ -1092,7 +1102,7 @@
           md.appendChild(sm);
           if (rowsEl.length) rowsEl.forEach((e) => md.appendChild(e)); else md.appendChild(mk('p', 'pp-msg', 'No games vs ' + r.opp + ' this season.'));
           md.appendChild(mk('div', 'pp-md-n', 'Games this season vs ' + r.opp + '. Model: ' + (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '') + '.'));
-          ov.appendChild(md); box.appendChild(ov);
+          ov.appendChild(md); mountOv(ov, md);
         };
         box.appendChild(c);
       });
@@ -1174,7 +1184,7 @@
       c.appendChild(mk('div', 'pp-fav-w', 'Tap for past games between these teams'));
       c.style.cursor = 'pointer';
       c.onclick = () => {
-        const old = box.querySelector('.pp-ov'); if (old) old.remove();
+        document.querySelectorAll('.pp-ov').forEach((e) => e.remove());
         const ov = mk('div', 'pp-ov');
         const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
         const esc = (ev) => { if (ev.key === 'Escape') close(); };
@@ -1185,7 +1195,7 @@
         hd.appendChild(mk('div', 'pp-md-t', f.a + ' vs ' + f.b));
         const x = mk('button', 'pp-md-x', '×'); x.onclick = close; hd.appendChild(x);
         md.appendChild(hd);
-        ov.appendChild(md); box.appendChild(ov);
+        ov.appendChild(md); mountOv(ov, md);
         const h = dash.data('h2h');
         if (h.status !== 'ok') { md.appendChild(mk('p', 'pp-msg', h.status === 'loading' ? 'Loading past games…' : 'Past games did not load.')); return; }
         const gs = h.data.filter((r) => r.game === f.game).sort((r, t) => t.date.localeCompare(r.date));
