@@ -75,6 +75,21 @@
   .pp-vg { display: grid; grid-template-columns: .9fr .7fr 1.1fr 1.1fr; gap: 6px; align-items: center; padding: 9px 6px; border-top: 1px solid var(--line); font-size: 13px; color: #d4d7e5; text-align: center; }
   .pp-vg-d { text-align: left; color: #ffffff; font-weight: 700; } .pp-vg-v { font-size: 18px; font-weight: 800; color: #ffffff; }
   .pp-vg-m { font-weight: 700; } .pp-vg-y .pp-vg-m { color: #4ade80; } .pp-vg-n .pp-vg-m { color: var(--red); }
+  .pp-md-tt { flex: 1; margin-left: 10px; min-width: 0; } .pp-md-s { font-size: 12px; color: var(--mute); }
+  .pp-pk-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .pp-pk-s { font-size: 17px; font-weight: 800; }
+  .pp-sec { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+  .pp-sec-h { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); margin-bottom: 6px; font-weight: 700; }
+  .pp-vbig b { font-size: 26px; font-weight: 800; color: #ffffff; } .pp-vbig span { font-size: 14px; font-weight: 700; }
+  .pp-ga { position: relative; display: grid; grid-template-columns: 62px 1fr 48px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+  .pp-ga-l { color: #d4d7e5; } .pp-ga-v { text-align: right; font-weight: 800; color: #ffffff; }
+  .pp-ga-t { position: relative; height: 12px; background: var(--pill); border-radius: 999px; overflow: visible; }
+  .pp-ga-f { display: block; height: 100%; border-radius: 999px; background: #60a5fa; }
+  .pp-g-hot { background: #4ade80; } .pp-g-cold { background: var(--red); } .pp-g-mid { background: #60a5fa; }
+  .pp-ga-k { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #ffffff; }
+  .pp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pp-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--pill); color: #d4d7e5; }
+  .pp-chip-w { color: var(--yel); border: 1px solid var(--line); }
   .pp-fav-d { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
   .pp-fav-g { font-size: 13px; line-height: 1.5; color: #ffffff; margin-top: 6px; }
   .pp-fav-q { font-size: 12px; line-height: 1.5; color: #d4d7e5; }
@@ -780,6 +795,167 @@
     return box;
   };
 
+  const vsGames = (r) => {
+    const gl = (r.vs_games ? String(r.vs_games).split(';') : []).map((x) => x.split(':')).filter((x) => x.length === 2).map(([d, v]) => ({ d: d, v: Number(v) }));
+    if (!gl.length && r.vs_val !== null && r.vs_val !== undefined) gl.push({ d: r.vs_date, v: Number(r.vs_val) });
+    return gl;
+  };
+  const miniBars = (r, vs, labels, title) => {
+    const wrap = mk('div', 'pp-gr');
+    wrap.appendChild(mk('div', 'pp-gr-t', title));
+    const mx = Math.max(r.line, ...vs) * 1.2 || 1;
+    const bars = mk('div', 'pp-bars');
+    const ll = mk('div', 'pp-bl'); ll.style.bottom = (r.line / mx * 100) + '%'; bars.appendChild(ll);
+    const lt = mk('span', 'pp-blt', String(r.line)); lt.style.bottom = (r.line / mx * 100) + '%'; bars.appendChild(lt);
+    vs.forEach((x) => {
+      const col = mk('div', 'pp-bc');
+      const b = mk('div', 'pp-bar ' + (x > r.line ? 'pp-bo' : x < r.line ? 'pp-bu' : 'pp-bp'));
+      b.style.height = Math.max(4, x / mx * 100) + '%';
+      col.appendChild(b); bars.appendChild(col);
+    });
+    wrap.appendChild(bars);
+    const lab = mk('div', 'pp-bvals'); vs.forEach((x) => lab.appendChild(mk('span', '', String(x)))); wrap.appendChild(lab);
+    if (labels) { const lo = mk('div', 'pp-bvals pp-bopp'); labels.forEach((x) => lo.appendChild(mk('span', '', x))); wrap.appendChild(lo); }
+    return wrap;
+  };
+  const gauge = (label, pct, text, cls) => {
+    const row = mk('div', 'pp-ga');
+    row.appendChild(mk('span', 'pp-ga-l', label));
+    const tr = mk('div', 'pp-ga-t'); const f = mk('i', 'pp-ga-f ' + (cls || '')); f.style.width = Math.max(2, Math.min(100, pct)) + '%'; tr.appendChild(f);
+    row.appendChild(tr);
+    row.appendChild(mk('span', 'pp-ga-v', text));
+    return row;
+  };
+  const openPick = (r, rank, host) => {
+    const old = host.querySelector('.pp-ov'); if (old) old.remove();
+    const ov = mk('div', 'pp-ov');
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+    const esc = (ev) => { if (ev.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc);
+    ov.onclick = (ev) => { if (ev.target === ov) close(); };
+    const md = mk('div', 'pp-md');
+    const more = r.side === 'More', ln = Number(r.line);
+    const hd = mk('div', 'pp-md-h');
+    const av = mk('span', 'pp-av', initials(r.player)); av.style.background = teamBg(r.team); av.style.width = '40px'; av.style.height = '40px'; av.style.fontSize = '14px';
+    hd.appendChild(av);
+    const tt = mk('div', 'pp-md-tt');
+    tt.appendChild(mk('div', 'pp-md-t', r.player));
+    tt.appendChild(mk('div', 'pp-md-s', r.team + ' vs ' + r.opp + ' · ' + r.tip + ' CT'));
+    hd.appendChild(tt);
+    const x = mk('button', 'pp-md-x', '×'); x.onclick = close; hd.appendChild(x);
+    md.appendChild(hd);
+    const pk = mk('div', 'pp-pk-row');
+    pk.appendChild(mk('span', 'pp-pk-s ' + (more ? 'pp-up' : 'pp-dn'), (more ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat));
+    pk.appendChild(mk('span', 'pp-ar-c pp-c-' + r.conf, (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '')));
+    md.appendChild(pk);
+    const rs = dash.data('results');
+    if (rs.status === 'ok') {
+      const hit = rs.data.find((q) => q.key === r.player + '|' + r.stat);
+      if (hit) { const won = more ? hit.actual > r.line : hit.actual < r.line; md.appendChild(mk('div', 'pp-res ' + (won ? 'pp-rh' : 'pp-rm'), (hit.final ? 'Final ' : 'Live ') + hit.actual + ' · ' + (won ? 'HIT' : 'MISS'))); }
+    }
+    // vs opponent
+    const vg = vsGames(r);
+    const vb = mk('div', 'pp-sec');
+    vb.appendChild(mk('div', 'pp-sec-h', 'Vs ' + r.opp));
+    if (vg.length) {
+      const last = vg[vg.length - 1];
+      const lastNew = vg[0];
+      const lg = r.vs_hit ? { v: r.vs_val, d: r.vs_date } : lastNew;
+      const good = r.vs_hit === 'yes', bad = r.vs_hit === 'no';
+      const big = mk('div', 'pp-vbig ' + (good ? 'pp-vs-yes' : bad ? 'pp-vs-no' : ''));
+      big.appendChild(mk('b', '', String(r.vs_val !== null && r.vs_val !== undefined ? r.vs_val : lg.v)));
+      big.appendChild(mk('span', '', ' ' + r.stat + ' last game' + (good ? ' ✓ covered' : bad ? ' ✗ missed' : '')));
+      vb.appendChild(big);
+      const pr = vg.map((q) => q.d.split('-')); 
+      vb.appendChild(miniBars(r, vg.map((q) => q.v), pr.map((q) => MON[Number(q[0]) - 1] + ' ' + Number(q[1])), vg.length + (vg.length === 1 ? ' game' : ' games') + ' this season, avg ' + (Math.round(vg.reduce((a, q) => a + q.v, 0) / vg.length * 10) / 10)));
+    } else vb.appendChild(mk('div', 'pp-dm', 'No game vs ' + r.opp + ' yet this season.'));
+    md.appendChild(vb);
+    // recent form
+    const l10 = vals(r).slice(0, 10).reverse();
+    if (l10.length) {
+      const sec = mk('div', 'pp-sec');
+      sec.appendChild(mk('div', 'pp-sec-h', 'Recent form'));
+      const o = (r.opps ? String(r.opps).split(',') : []).slice(0, l10.length).reverse();
+      const over = l10.filter((q) => q > r.line).length, under = l10.filter((q) => q < r.line).length;
+      sec.appendChild(miniBars(r, l10, o.length ? o : null, 'Last ' + l10.length + ': ' + over + ' over, ' + under + ' under (green over, red under)'));
+      md.appendChild(sec);
+    }
+    // hit rates
+    const hs = mk('div', 'pp-sec');
+    hs.appendChild(mk('div', 'pp-sec-h', 'Would have covered'));
+    [['hit5', 'Last 5'], ['hit10', 'Last 10'], ['hit_season', 'Season']].forEach(([f, l]) => {
+      const v = r[f]; const has = v !== null && v !== undefined;
+      hs.appendChild(gauge(l, has ? v : 0, has ? v + '%' : '—', !has ? '' : v >= 70 ? 'pp-g-hot' : v < 50 ? 'pp-g-cold' : 'pp-g-mid'));
+    });
+    md.appendChild(hs);
+    // averages vs line
+    const av3 = String(r.avgs || '').split('/').map(Number);
+    const pj = Number(r.proj);
+    if (av3.length === 3 && av3.every((q) => !isNaN(q))) {
+      const as = mk('div', 'pp-sec');
+      as.appendChild(mk('div', 'pp-sec-h', 'Averages vs the ' + ln + ' line'));
+      const items = [['Season', av3[0]], ['Last 10', av3[1]], ['Last 5', av3[2]]];
+      if (!isNaN(pj)) items.push(['My proj', pj]);
+      const mx = Math.max(ln, ...items.map((q) => q[1])) * 1.15 || 1;
+      items.forEach(([l, v]) => {
+        const row = gauge(l, v / mx * 100, (Math.round(v * 10) / 10).toString(), (more ? v > ln : v < ln) ? 'pp-g-hot' : 'pp-g-cold');
+        const tick = mk('i', 'pp-ga-k'); tick.style.left = (ln / mx * 100) + '%'; row.children[1].appendChild(tick);
+        as.appendChild(row);
+      });
+      md.appendChild(as);
+    }
+    // matchup
+    const rk = Number(r.opp_rank);
+    const ms = mk('div', 'pp-sec');
+    ms.appendChild(mk('div', 'pp-sec-h', 'Matchup'));
+    if (!isNaN(rk) && rk > 0) {
+      const fav = more ? rk <= 10 : rk >= 21;
+      const unf = more ? rk >= 21 : rk <= 10;
+      ms.appendChild(gauge(r.opp + ' D', (31 - rk) / 30 * 100, rk + ' of 30', fav ? 'pp-g-hot' : unf ? 'pp-g-cold' : 'pp-g-mid'));
+      ms.appendChild(mk('div', 'pp-md-n', 'Fuller bar means they allow more of this stat (1 of 30 = most).'));
+    }
+    const chips = mk('div', 'pp-chips');
+    if (r.minutes) chips.appendChild(mk('span', 'pp-chip', r.minutes + ' min'));
+    const fl = String(r.flags || '');
+    [[/Large gap/, 'Large gap'], [/Watch stat/, 'Watch stat'], [/Weak stat/, 'Weak stat'], [/Small sample/, 'Small sample'], [/Low minutes/, 'Low minutes'], [/Minutes shift/, 'Minutes shift'], [/Day-To-Day/, 'Day-to-day'], [/Teammate out/, 'Teammate out'], [/Small split/, 'Small split'], [/Out\b/, 'Out']].forEach(([re, t]) => { if (re.test(fl)) chips.appendChild(mk('span', 'pp-chip pp-chip-w', t)); });
+    if (!chips.childNodes.length) chips.appendChild(mk('span', 'pp-chip', 'No flags'));
+    ms.appendChild(chips);
+    md.appendChild(ms);
+    // why + role (text)
+    {
+      const pts = [];
+      if (!isNaN(pj)) pts.push('Projection ' + pj.toFixed(1) + ' vs line ' + ln + (r.edge_pct !== null && r.edge_pct !== undefined ? ' (' + Math.round(r.edge_pct) + '% gap).' : '.'));
+      const tm = fl.match(/Teammate out: ([^;]*)/);
+      if (tm) pts.push(tm[1].replace(/, so his role may change/, '') + '; usage change is in the projection.');
+      const wo = fl.match(/(Without [^;]*?Blended into the projection at \d+% weight)/);
+      if (wo) pts.push(wo[1] + '.');
+      const ws = mk('div', 'pp-sec');
+      ws.appendChild(mk('div', 'pp-sec-h', 'Why ' + r.side));
+      ws.appendChild(mk('div', 'pp-dm', pts.join(' ')));
+      if (r.role) ws.appendChild(mk('div', 'pp-dm', 'Role: ' + r.role));
+      if (r.hist) ws.appendChild(mk('div', 'pp-dm', r.hist));
+      md.appendChild(ws);
+    }
+    // other picks for this player
+    const others = rowsOf().filter((q) => q.player === r.player && q.id !== r.id);
+    if (others.length) {
+      const R2 = { High: 2, Medium: 1, Low: 0 };
+      const os = mk('div', 'pp-sec');
+      os.appendChild(mk('div', 'pp-sec-h', 'Other picks for ' + r.player));
+      others.sort((a, b) => (R2[b.conf] - R2[a.conf]) || (nv(b.hit10) - nv(a.hit10))).forEach((q) => {
+        const row = mk('div', 'pp-ar');
+        row.style.cursor = 'pointer';
+        row.onclick = () => openPick(q, rank, host);
+        const top = mk('div', 'pp-ar-t');
+        top.appendChild(mk('span', 'pp-ar-s ' + (q.side === 'More' ? 'pp-up' : 'pp-dn'), (q.side === 'More' ? '↑ ' : '↓ ') + q.line + ' ' + q.stat));
+        top.appendChild(mk('span', 'pp-ar-c pp-c-' + q.conf, (q.conf === 'Medium' ? 'MED' : q.conf.toUpperCase()) + (q.hit10 !== null && q.hit10 !== undefined ? ' · L10 ' + q.hit10 + '%' : '')));
+        row.appendChild(top); os.appendChild(row);
+      });
+      md.appendChild(os);
+    }
+    ov.appendChild(md); host.appendChild(ov);
+  };
+
   const buildCard = (r, rank) => {
     const c = mk('div', 'pp-card pp-r-' + r.conf);
     c.setAttribute('data-key', encodeURIComponent(r.id));
@@ -831,67 +1007,7 @@
     bt.appendChild(mk('span', 'pp-b pp-less' + (r.side === 'Less' ? ' pp-pk' : ''), '↓ Less'));
     bt.appendChild(mk('span', 'pp-b pp-more' + (r.side === 'More' ? ' pp-pk' : ''), '↑ More'));
     c.appendChild(bt);
-    const d = mk('div', 'pp-det');
-    const dg = mk('div', 'pp-dg');
-    [['hit5', 'Hit L5'], ['hit10', 'Hit L10'], ['hit_season', 'Season']].forEach(([f, label]) => {
-      const t = document.createElement('div');
-      const b = document.createElement('b');
-      const val = r[f];
-      num(b, r, f, val !== null && val !== undefined ? (val >= 70 ? 'pp-hot' : val < 50 ? 'pp-cold' : '') : '');
-      if (val !== null && val !== undefined) b.appendChild(document.createTextNode('%'));
-      t.appendChild(b);
-      t.appendChild(document.createTextNode(label));
-      dg.appendChild(t);
-    });
-    d.appendChild(dg);
-    d.appendChild(buildGraph(r));
-    const m1 = mk('div', 'pp-dm');
-    m1.appendChild(document.createTextNode('Model '));
-    num(m1, r, 'prob');
-    m1.appendChild(document.createTextNode('% · my proj '));
-    num(m1, r, 'proj');
-    m1.appendChild(document.createTextNode(' · opp D rank '));
-    num(m1, r, 'opp_rank');
-    d.appendChild(m1);
-    {
-      const more = r.side === 'More', ln = Number(r.line), pj = Number(r.proj);
-      const av = String(r.avgs || '').split('/').map(Number);
-      const pts = [];
-      if (!isNaN(pj)) pts.push('My projection is ' + pj.toFixed(1) + ', ' + Math.abs(pj - ln).toFixed(1) + (pj >= ln ? ' above' : ' below') + ' the ' + ln + ' line' + (r.edge_pct !== null && r.edge_pct !== undefined ? ' (' + Math.round(r.edge_pct) + '% gap).' : '.'));
-      if (av.length === 3 && av.every((x) => !isNaN(x))) {
-        const on = av.filter((x) => (more ? x > ln : x < ln)).length;
-        pts.push('Season, last 10 and last 5 averages are ' + av.join(' / ') + ', ' + (on === 3 ? 'all on the ' + r.side + ' side of the line.' : on === 0 ? 'none on the ' + r.side + ' side of the line, so the pick leans on the adjustments below.' : on + ' of 3 on the ' + r.side + ' side of the line.'));
-      }
-      if (r.hit10 !== null && r.hit10 !== undefined) pts.push('It would have covered ' + r.hit10 + '% of the last 10' + (r.hit_season !== null && r.hit_season !== undefined ? ' and ' + r.hit_season + '% of the season' : '') + '.');
-      const rk = Number(r.opp_rank);
-      if (!isNaN(rk) && rk > 0) pts.push(r.opp + ' ' + (rk <= 10 ? 'allow a lot of this stat (rank ' + rk + ' of 30, 1 = most)' : rk >= 21 ? 'allow little of this stat (rank ' + rk + ' of 30, 1 = most)' : 'are about average against this stat (rank ' + rk + ' of 30)') + (more ? (rk <= 10 ? ', which helps More.' : rk >= 21 ? ', which works against More.' : '.') : (rk >= 21 ? ', which helps Less.' : rk <= 10 ? ', which works against Less.' : '.')));
-      const fl = String(r.flags || '');
-      const tm = fl.match(/Teammate out: ([^;]*)/);
-      if (tm) pts.push(tm[1].replace(/, so his role may change/, '') + '; the usage change is built into the projection.');
-      const wo = fl.match(/(Without [^;]*?Blended into the projection at \d+% weight)/);
-      if (wo) pts.push(wo[1] + '.');
-      if (r.minutes) pts.push('Averages ' + r.minutes + ' minutes.');
-      pts.push('Model rates it ' + (r.prob === null || r.prob === undefined ? '' : r.prob + '% ') + r.conf + '.');
-      d.appendChild(mk('div', 'pp-dm', 'Why ' + r.side + ': ' + pts.join(' ')));
-    }
-    const m2 = mk('div', 'pp-dm');
-    m2.appendChild(document.createTextNode('Last vs ' + r.opp + ': '));
-    num(m2, r, 'vs_text', r.vs_hit === 'yes' ? 'pp-vs-yes' : r.vs_hit === 'no' ? 'pp-vs-no' : '');
-    d.appendChild(m2);
-    const m3 = mk('div', 'pp-dm');
-    m3.appendChild(document.createTextNode('Last 10, newest first: '));
-    num(m3, r, 'last10');
-    d.appendChild(m3);
-    if (r.role) d.appendChild(mk('div', 'pp-dm', 'Role: ' + r.role));
-    if (r.hist) d.appendChild(mk('div', 'pp-dm', r.hist));
-    d.appendChild(mk('div', 'pp-dm pp-flg', r.flags ? r.flags : 'No flags'));
-    d.appendChild(buildAll(r, (x) => { const nc = buildCard(x, rank); nc.classList.add('pp-open'); c.replaceWith(nc); requestAnimationFrame(eqAll); try { nc.scrollIntoView({ block: 'start' }); } catch (e) {} }));
-    c.appendChild(d);
-    c.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('.pp-det')) return; c.classList.toggle('pp-open'); requestAnimationFrame(eqAll); });
-    const closer = mk('button', 'pp-close', 'Close');
-    closer.type = 'button';
-    closer.onclick = (ev) => { ev.stopPropagation(); c.classList.remove('pp-open'); requestAnimationFrame(eqAll); };
-    d.appendChild(closer);
+    c.addEventListener('click', () => openPick(r, rank, c.parentNode));
     return c;
   };
 
