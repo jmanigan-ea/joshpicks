@@ -819,6 +819,27 @@ const dash = (() => {
     m1.appendChild(document.createTextNode(' · opp D rank '));
     num(m1, r, 'opp_rank');
     d.appendChild(m1);
+    {
+      const more = r.side === 'More', ln = Number(r.line), pj = Number(r.proj);
+      const av = String(r.avgs || '').split('/').map(Number);
+      const pts = [];
+      if (!isNaN(pj)) pts.push('My projection is ' + pj.toFixed(1) + ', ' + Math.abs(pj - ln).toFixed(1) + (pj >= ln ? ' above' : ' below') + ' the ' + ln + ' line' + (r.edge_pct !== null && r.edge_pct !== undefined ? ' (' + Math.round(r.edge_pct) + '% gap).' : '.'));
+      if (av.length === 3 && av.every((x) => !isNaN(x))) {
+        const on = av.filter((x) => (more ? x > ln : x < ln)).length;
+        pts.push('Season, last 10 and last 5 averages are ' + av.join(' / ') + ', ' + (on === 3 ? 'all on the ' + r.side + ' side of the line.' : on === 0 ? 'none on the ' + r.side + ' side of the line, so the pick leans on the adjustments below.' : on + ' of 3 on the ' + r.side + ' side of the line.'));
+      }
+      if (r.hit10 !== null && r.hit10 !== undefined) pts.push('It would have covered ' + r.hit10 + '% of the last 10' + (r.hit_season !== null && r.hit_season !== undefined ? ' and ' + r.hit_season + '% of the season' : '') + '.');
+      const rk = Number(r.opp_rank);
+      if (!isNaN(rk) && rk > 0) pts.push(r.opp + ' ' + (rk <= 10 ? 'allow a lot of this stat (rank ' + rk + ' of 30, 1 = most)' : rk >= 21 ? 'allow little of this stat (rank ' + rk + ' of 30, 1 = most)' : 'are about average against this stat (rank ' + rk + ' of 30)') + (more ? (rk <= 10 ? ', which helps More.' : rk >= 21 ? ', which works against More.' : '.') : (rk >= 21 ? ', which helps Less.' : rk <= 10 ? ', which works against Less.' : '.')));
+      const fl = String(r.flags || '');
+      const tm = fl.match(/Teammate out: ([^;]*)/);
+      if (tm) pts.push(tm[1].replace(/, so his role may change/, '') + '; the usage change is built into the projection.');
+      const wo = fl.match(/(Without [^;]*?Blended into the projection at \d+% weight)/);
+      if (wo) pts.push(wo[1] + '.');
+      if (r.minutes) pts.push('Averages ' + r.minutes + ' minutes.');
+      pts.push('Model rates it ' + (r.prob === null || r.prob === undefined ? '' : r.prob + '% ') + r.conf + '.');
+      d.appendChild(mk('div', 'pp-dm', 'Why ' + r.side + ': ' + pts.join(' ')));
+    }
     const m2 = mk('div', 'pp-dm');
     m2.appendChild(document.createTextNode('Last vs ' + r.opp + ': '));
     num(m2, r, 'vs_text', r.vs_hit === 'yes' ? 'pp-vs-yes' : r.vs_hit === 'no' ? 'pp-vs-no' : '');
