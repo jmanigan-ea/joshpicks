@@ -59,6 +59,19 @@
   .pp-dg b.pp-cold { color: var(--red); }
   .pp-vsc-d { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
   .pp-vsc-g { font-size: 13px; line-height: 1.6; color: #d4d7e5; }
+  .pp-ov { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .pp-md { background: var(--card, #1a1d2b); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 560px; max-height: 85vh; overflow: auto; padding: 14px; }
+  .pp-md-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pp-md-t { font-size: 20px; font-weight: 800; color: #ffffff; }
+  .pp-md-x { font: inherit; font-size: 24px; line-height: 1; color: #ffffff; background: var(--pill); border: 0; border-radius: 999px; width: 34px; height: 34px; cursor: pointer; }
+  .pp-md-n { font-size: 12px; color: var(--mute); margin-top: 10px; line-height: 1.4; }
+  .pp-hg { display: grid; grid-template-columns: 1.1fr 1.3fr .7fr repeat(4, .55fr); gap: 6px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--line); font-size: 13px; color: #d4d7e5; text-align: center; }
+  .pp-hg-hd { border-top: 0; font-size: 11px; color: var(--mute); text-transform: uppercase; }
+  .pp-hg-d { text-align: left; } .pp-hg-d b { display: block; color: #ffffff; } .pp-hg-d span { font-size: 11px; color: var(--mute); }
+  .pp-hg-s { display: flex; flex-direction: column; text-align: left; font-size: 13px; }
+  .pp-hg-w { color: #4ade80; font-weight: 700; }
+  .pp-hg-t { font-weight: 800; color: #ffffff; }
+  .pp-hg-av { background: var(--pill); border-radius: 10px; margin-top: 6px; border-top: 0; font-weight: 700; color: #ffffff; }
   .pp-fav-d { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
   .pp-fav-g { font-size: 13px; line-height: 1.5; color: #ffffff; margin-top: 6px; }
   .pp-fav-q { font-size: 12px; line-height: 1.5; color: #d4d7e5; }
@@ -1021,37 +1034,63 @@
       c.appendChild(mk('span', 'pp-fav-tag', f.even ? 'TOSS-UP · ' + f.tip + ' CT' : 'LEAN ' + f.fav + ' · ' + f.tip + ' CT'));
       c.appendChild(mk('div', 'pp-fav-w', f.reason));
       c.appendChild(mk('div', 'pp-fav-w', 'Tap for past games between these teams'));
-      const dt = mk('div', 'pp-fav-d');
-      dt.hidden = true;
-      c.appendChild(dt);
       c.style.cursor = 'pointer';
       c.onclick = () => {
-        dt.hidden = !dt.hidden;
-        if (dt.hidden || dt.childNodes.length) return;
+        const old = box.querySelector('.pp-ov'); if (old) old.remove();
+        const ov = mk('div', 'pp-ov');
+        const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+        const esc = (ev) => { if (ev.key === 'Escape') close(); };
+        document.addEventListener('keydown', esc);
+        ov.onclick = (ev) => { if (ev.target === ov) close(); };
+        const md = mk('div', 'pp-md');
+        const hd = mk('div', 'pp-md-h');
+        hd.appendChild(mk('div', 'pp-md-t', f.a + ' vs ' + f.b));
+        const x = mk('button', 'pp-md-x', '×'); x.onclick = close; hd.appendChild(x);
+        md.appendChild(hd);
+        ov.appendChild(md); box.appendChild(ov);
         const h = dash.data('h2h');
-        if (h.status !== 'ok') { dt.appendChild(mk('p', 'pp-msg', h.status === 'loading' ? 'Loading past games…' : 'Past games did not load.')); return; }
-        const gs = h.data.filter((x) => x.game === f.game).sort((x, y) => y.date.localeCompare(x.date));
-        if (!gs.length) { dt.appendChild(mk('p', 'pp-msg', 'These teams have not played in the last three seasons.')); return; }
-        const lab = { 2027: 'this season', 2026: 'last season', 2025: '2 seasons ago' };
+        if (h.status !== 'ok') { md.appendChild(mk('p', 'pp-msg', h.status === 'loading' ? 'Loading past games…' : 'Past games did not load.')); return; }
+        const gs = h.data.filter((r) => r.game === f.game).sort((r, t) => t.date.localeCompare(r.date));
+        if (!gs.length) { md.appendChild(mk('p', 'pp-msg', 'These teams have not played in the last three seasons.')); return; }
+        const lab = { 2027: 'This season', 2026: 'Last season', 2025: '2 seasons ago' };
         const wins = {}; let sumT = 0; const qs = [0, 0, 0, 0], qn = [0, 0, 0, 0];
+        const rowsEl = [];
         gs.forEach((g) => {
-          const d = g.date.split('-');
           const ta = Number(g.ta), th = Number(g.th), win = th > ta ? g.home : g.away;
           wins[win] = (wins[win] || 0) + 1; sumT += ta + th;
-          dt.appendChild(mk('div', 'pp-fav-g', MON[Number(d[1]) - 1] + ' ' + Number(d[2]) + ' (' + (lab[g.season] || g.season) + '): ' + g.away + ' ' + ta + ' at ' + g.home + ' ' + th + ', ' + win + ' won. Total ' + (ta + th) + '.'));
           const qH = String(g.qh).split(',').map(Number), qA = String(g.qa).split(',').map(Number);
-          const n = Math.max(qH.length, qA.length);
-          const parts = [];
-          for (let i = 0; i < n; i++) {
-            const a = qA[i], hh = qH[i];
-            const nm = i < 4 ? 'Q' + (i + 1) : (i === 4 ? 'OT' : 'OT' + (i - 3));
-            parts.push(nm + ' ' + g.away + ' ' + a + ', ' + g.home + ' ' + hh + ' (' + (a + hh) + ')');
-            if (i < 4) { qs[i] += a + hh; qn[i] += 1; }
+          const r = mk('div', 'pp-hg');
+          const d = g.date.split('-');
+          const c1 = mk('div', 'pp-hg-d'); c1.appendChild(mk('b', '', MON[Number(d[1]) - 1] + ' ' + Number(d[2])));
+          c1.appendChild(mk('span', '', (lab[g.season] || g.season) + (qH.length > 4 ? ' · OT' : '')));
+          const c2 = mk('div', 'pp-hg-s');
+          [[g.away, ta], [g.home, th]].forEach(([t, v]) => c2.appendChild(mk('span', t === win ? 'pp-hg-w' : '', t + ' ' + v)));
+          const c3 = mk('div', 'pp-hg-t', String(ta + th));
+          r.appendChild(c1); r.appendChild(c2); r.appendChild(c3);
+          for (let i = 0; i < 4; i++) {
+            const tot = qH[i] + qA[i];
+            r.appendChild(mk('div', 'pp-hg-q', String(tot)));
+            qs[i] += tot; qn[i] += 1;
           }
-          dt.appendChild(mk('div', 'pp-fav-q', parts.join(' · ')));
+          rowsEl.push(r);
         });
-        const rec = Object.keys(wins).map((t) => t + ' ' + wins[t]).join(', ');
-        dt.appendChild(mk('div', 'pp-fav-g', 'Last ' + gs.length + ' meetings: ' + rec + ' wins. Average total ' + (Math.round(sumT / gs.length * 10) / 10) + '. Average points by quarter (both teams): ' + qs.map((x, i) => qn[i] ? 'Q' + (i + 1) + ' ' + (Math.round(x / qn[i] * 10) / 10) : '').filter(Boolean).join(', ') + '.'));
+        const rec = Object.keys(wins).map((t) => t + ' ' + wins[t]).join('  ·  ');
+        const sm = mk('div', 'pp-dg');
+        [[rec, 'Wins'], [String(Math.round(sumT / gs.length * 10) / 10), 'Avg total'], [String(gs.length), 'Games']].forEach(([v, l]) => {
+          const dv = mk('div', '', l); dv.insertBefore(mk('b', '', v), dv.firstChild); sm.appendChild(dv);
+        });
+        md.appendChild(sm);
+        const hr = mk('div', 'pp-hg pp-hg-hd');
+        ['Game', 'Score', 'Total', 'Q1', 'Q2', 'Q3', 'Q4'].forEach((t) => hr.appendChild(mk('div', '', t)));
+        md.appendChild(hr);
+        rowsEl.forEach((r) => md.appendChild(r));
+        const av = mk('div', 'pp-hg pp-hg-av');
+        av.appendChild(mk('div', 'pp-hg-d', 'Average'));
+        av.appendChild(mk('div', ''));
+        av.appendChild(mk('div', 'pp-hg-t', String(Math.round(sumT / gs.length * 10) / 10)));
+        qs.forEach((v, i) => av.appendChild(mk('div', 'pp-hg-q', String(Math.round(v / qn[i] * 10) / 10))));
+        md.appendChild(av);
+        md.appendChild(mk('div', 'pp-md-n', 'Quarter columns show both teams combined. Today: ' + f.reason.split(' | ').join(' · ')));
       };
       box.appendChild(c);
     });
