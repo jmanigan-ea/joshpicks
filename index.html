@@ -644,7 +644,6 @@ const dash = (() => {
     pill(box, 'Last 5', st.win === 'L5', () => { st.win = 'L5'; st.shown = 50; redraw(); });
     pill(box, 'Last 10', st.win === 'L10', () => { st.win = 'L10'; st.shown = 50; redraw(); });
     pill(box, 'Season', st.win === 'S', () => { st.win = 'S'; st.shown = 50; redraw(); });
-    pill(box, 'Vs opponent', st.win === 'V', () => { st.win = 'V'; st.shown = 50; redraw(); });
     pill(box, 'Covered every game', st.sweep, () => { st.sweep = !st.sweep; st.shown = 50; redraw(); });
 
   });
