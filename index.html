@@ -1228,7 +1228,9 @@ const dash = (() => {
     const weak = new Set([...byStat.entries()].filter(([, v]) => { const r = rate(v); return r.n >= 30 && r.h / r.n < 0.45; }).map(([k]) => k));
     const lines = [...grp(gr, (x) => x.stat + '|' + x.side).entries()].map(([k, v]) => ({ stat: k.split('|')[0], side: k.split('|')[1], r: rate(v) }))
       .filter((l) => l.r.n >= 10 && l.r.pct >= 50 && !weak.has(l.stat)).sort((a, b) => (b.r.h / b.r.n) - (a.r.h / a.r.n) || b.r.n - a.r.n);
-    const live = rowsOf().filter((r) => !started(r.tip) && (bb.flag || !/Injury report|Small sample|Day-To-Day|Out tonight/.test(r.flags || '')));
+    const okf = (r) => bb.flag || !/Injury report|Small sample|Day-To-Day|Out tonight/.test(r.flags || '');
+    let live = rowsOf().filter((r) => !started(r.tip) && okf(r));
+    if (!live.length) { live = rowsOf().filter(okf); if (live.length) box.appendChild(mk('p', 'pp-pnote', 'All of today\'s games have started, so this shows the full board from today\'s games. Tomorrow it shows only upcoming games.')); }
     if (!lines.length) { box.appendChild(mk('p', 'pp-msg', 'No stat line has 10 graded picks at 50% or better yet.')); return; }
     let rank = 0;
     lines.forEach((l) => {
