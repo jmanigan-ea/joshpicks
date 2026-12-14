@@ -352,9 +352,19 @@
     </div>
   </div>
 
+  <div id="pp-pg-best" hidden>
+    <section class="pp-sec">
+      <h2 class="pp-h2">Best Bets</h2>
+      <p class="pp-pnote">Stat lines ranked by how often they have actually hit across every graded night, with tonight's picks for each underneath. Weak stats are hidden. Thin means under 50 graded picks, so treat it as a lean, not a trend.</p>
+      <button type="button" class="pp-more-btn" id="pp-bb-flag">Show flagged picks: off</button>
+      <div data-draw="bestBets"></div>
+    </section>
+  </div>
+
   <nav class="pp-nav" aria-label="Pages">
     <button type="button" class="pp-on" data-pg="picks">Picks</button>
     <button type="button" data-pg="sug">Suggested</button>
+    <button type="button" data-pg="best">Best Bets</button>
     <button type="button" data-pg="perf">Performance</button>
   </nav>
 </div>
@@ -1207,8 +1217,43 @@ const dash = (() => {
     });
     requestAnimationFrame(eqAll);
   });
+  const bb = { flag: false, open: new Set() };
+  dash.draw('bestBets', (box) => {
+    box.replaceChildren();
+    const gr = gRows();
+    const pr = dash.data('props');
+    if (!gr.length) { noData(box); return; }
+    if (pr.status !== 'ok') { box.appendChild(mk('p', 'pp-msg', 'Loading picks…')); return; }
+    const byStat = grp(gr, (x) => x.stat);
+    const weak = new Set([...byStat.entries()].filter(([, v]) => { const r = rate(v); return r.n >= 30 && r.h / r.n < 0.45; }).map(([k]) => k));
+    const lines = [...grp(gr, (x) => x.stat + '|' + x.side).entries()].map(([k, v]) => ({ stat: k.split('|')[0], side: k.split('|')[1], r: rate(v) }))
+      .filter((l) => l.r.n >= 10 && l.r.pct >= 50 && !weak.has(l.stat)).sort((a, b) => (b.r.h / b.r.n) - (a.r.h / a.r.n) || b.r.n - a.r.n);
+    const live = rowsOf().filter((r) => !started(r.tip) && (bb.flag || !/Injury report|Small sample|Day-To-Day|Out tonight/.test(r.flags || '')));
+    if (!lines.length) { box.appendChild(mk('p', 'pp-msg', 'No stat line has 10 graded picks at 50% or better yet.')); return; }
+    let rank = 0;
+    lines.forEach((l) => {
+      const key = l.stat + '|' + l.side;
+      const picks = live.filter((r) => r.stat === l.stat && r.side === l.side).sort((a, b) => nv(b.prob) - nv(a.prob));
+      const sec = mk('section', 'pp-sec');
+      pbar(sec, l.stat + ' ' + l.side, l.r, l.r.n >= 50 ? '  Solid' : '  Thin');
+      if (!picks.length) { sec.appendChild(mk('p', 'pp-pnote', 'No picks on tonight\'s board for this line.')); box.appendChild(sec); return; }
+      const open = bb.open.has(key);
+      const grid = mk('div', 'pp-grid');
+      picks.slice(0, open ? 60 : 4).forEach((r) => { rank += 1; grid.appendChild(buildCard(r, rank)); });
+      sec.appendChild(grid);
+      if (picks.length > 4) {
+        const m = mk('button', 'pp-more-btn', open ? 'Show fewer' : 'Show all ' + picks.length + ' picks');
+        m.type = 'button';
+        m.onclick = () => { if (open) bb.open.delete(key); else bb.open.add(key); dash.draw('bestBets'); };
+        sec.appendChild(m);
+      }
+      box.appendChild(sec);
+    });
+    if (weak.size) box.appendChild(mk('p', 'pp-pnote', 'Hidden weak stats: ' + [...weak].join(', ') + '.'));
+  });
+  { const fb = document.getElementById('pp-bb-flag'); if (fb) fb.addEventListener('click', () => { bb.flag = !bb.flag; fb.textContent = 'Show flagged picks: ' + (bb.flag ? 'on' : 'off'); dash.draw('bestBets'); }); }
   const showPage = (p) => {
-    [['picks', 'pp-pg-picks'], ['perf', 'pp-pg-perf'], ['tix', 'pp-pg-tix'], ['sug', 'pp-pg-sug']].forEach(([k, id]) => { const e = document.getElementById(id); if (e) e.hidden = p !== k; });
+    [['picks', 'pp-pg-picks'], ['perf', 'pp-pg-perf'], ['tix', 'pp-pg-tix'], ['sug', 'pp-pg-sug'], ['best', 'pp-pg-best']].forEach(([k, id]) => { const e = document.getElementById(id); if (e) e.hidden = p !== k; });
     document.querySelectorAll('[data-pg]').forEach((b) => b.classList.toggle('pp-on', b.getAttribute('data-pg') === p));
     const hl = document.getElementById('pp-headline'); if (hl) hl.hidden = p !== 'picks';
     const qq = document.getElementById('pp-q'); if (qq) qq.hidden = p !== 'picks';
