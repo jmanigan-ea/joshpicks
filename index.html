@@ -72,6 +72,9 @@
   .pp-hg-w { color: #4ade80; font-weight: 700; }
   .pp-hg-t { font-weight: 800; color: #ffffff; }
   .pp-hg-av { background: var(--pill); border-radius: 10px; margin-top: 6px; border-top: 0; font-weight: 700; color: #ffffff; }
+  .pp-vg { display: grid; grid-template-columns: .9fr .7fr 1.1fr 1.1fr; gap: 6px; align-items: center; padding: 9px 6px; border-top: 1px solid var(--line); font-size: 13px; color: #d4d7e5; text-align: center; }
+  .pp-vg-d { text-align: left; color: #ffffff; font-weight: 700; } .pp-vg-v { font-size: 18px; font-weight: 800; color: #ffffff; }
+  .pp-vg-m { font-weight: 700; } .pp-vg-y .pp-vg-m { color: #4ade80; } .pp-vg-n .pp-vg-m { color: var(--red); }
   .pp-fav-d { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
   .pp-fav-g { font-size: 13px; line-height: 1.5; color: #ffffff; margin-top: 6px; }
   .pp-fav-q { font-size: 12px; line-height: 1.5; color: #d4d7e5; }
@@ -935,27 +938,46 @@
         c.appendChild(t);
         c.appendChild(mk('div', 'pp-vsc-p', (r.side === 'More' ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat));
         c.appendChild(mk('div', 'pp-vsc-m', 'Last vs ' + r.opp + ': ' + r.vs_text));
-        c.appendChild(mk('div', 'pp-vsc-m', r.vs_n + (r.vs_n === 1 ? ' game' : ' games') + ' vs ' + r.opp + ' this season · ' + (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '') + ' · tap for every game'));
-        const dt = mk('div', 'pp-vsc-d');
-        dt.hidden = true;
+        c.appendChild(mk('div', 'pp-vsc-m', r.vs_n + (r.vs_n === 1 ? ' game' : ' games') + ' vs ' + r.opp + ' this season · ' + (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '') + ' · tap for details'));
         const gl = (r.vs_games ? String(r.vs_games).split(';') : []).map((x) => x.split(':')).filter((x) => x.length === 2);
         if (!gl.length && r.vs_val !== null && r.vs_val !== undefined) gl.push([r.vs_date, String(r.vs_val)]);
-        let cov = 0, dec = 0;
-        gl.forEach(([d, v]) => {
-          const val = Number(v), p = d.split('-');
-          const res = val > r.line ? 'Over' : val < r.line ? 'Under' : 'Push';
-          const good = (res === 'Over' && r.side === 'More') || (res === 'Under' && r.side === 'Less');
-          if (res !== 'Push') { dec += 1; if (good) cov += 1; }
-          const row = mk('div', 'pp-vsc-g ' + (res === 'Push' ? '' : good ? 'pp-vs-yes' : 'pp-vs-no'), MON[Number(p[0]) - 1] + ' ' + Number(p[1]) + ': ' + val + ' ' + r.stat + ' (' + res + ' ' + r.line + ')' + (res === 'Push' ? '' : good ? ' ✓ covered' : ' ✗ not covered'));
-          dt.appendChild(row);
-        });
-        if (gl.length) {
-          const avg = gl.reduce((q, x) => q + Number(x[1]), 0) / gl.length;
-          dt.appendChild(mk('div', 'pp-vsc-m', 'Averaged ' + (Math.round(avg * 10) / 10) + ' ' + r.stat + ' vs ' + r.opp + ' this season. ' + r.side + ' ' + r.line + ' covered ' + cov + ' of ' + dec + '.'));
-        }
-        c.appendChild(dt);
         c.style.cursor = 'pointer';
-        c.onclick = () => { dt.hidden = !dt.hidden; requestAnimationFrame(eqAll); };
+        c.onclick = () => {
+          const old = box.querySelector('.pp-ov'); if (old) old.remove();
+          const ov = mk('div', 'pp-ov');
+          const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+          const esc = (ev) => { if (ev.key === 'Escape') close(); };
+          document.addEventListener('keydown', esc);
+          ov.onclick = (ev) => { if (ev.target === ov) close(); };
+          const md = mk('div', 'pp-md');
+          const hd = mk('div', 'pp-md-h');
+          hd.appendChild(mk('div', 'pp-md-t', r.player));
+          const x = mk('button', 'pp-md-x', '×'); x.onclick = close; hd.appendChild(x);
+          md.appendChild(hd);
+          md.appendChild(mk('div', 'pp-vsc-p', (r.side === 'More' ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat + ' vs ' + r.opp));
+          let cov = 0, dec = 0, sum = 0;
+          const rowsEl = gl.map(([d, v]) => {
+            const val = Number(v), pp = d.split('-');
+            const res = val > r.line ? 'Over' : val < r.line ? 'Under' : 'Push';
+            const good = (res === 'Over' && r.side === 'More') || (res === 'Under' && r.side === 'Less');
+            if (res !== 'Push') { dec += 1; if (good) cov += 1; }
+            sum += val;
+            const row = mk('div', 'pp-vg ' + (res === 'Push' ? '' : good ? 'pp-vg-y' : 'pp-vg-n'));
+            row.appendChild(mk('div', 'pp-vg-d', MON[Number(pp[0]) - 1] + ' ' + Number(pp[1])));
+            row.appendChild(mk('div', 'pp-vg-v', String(val)));
+            row.appendChild(mk('div', '', res + ' ' + r.line));
+            row.appendChild(mk('div', 'pp-vg-m', res === 'Push' ? 'Push' : good ? '✓ Covered' : '✗ Missed'));
+            return row;
+          });
+          const sm = mk('div', 'pp-dg');
+          [[gl.length ? String(Math.round(sum / gl.length * 10) / 10) : '-', 'Avg vs ' + r.opp], [cov + ' of ' + dec, 'Covered'], [String(r.line), 'Line']].forEach(([v, l]) => {
+            const dv = mk('div', '', l); dv.insertBefore(mk('b', '', v), dv.firstChild); sm.appendChild(dv);
+          });
+          md.appendChild(sm);
+          if (rowsEl.length) rowsEl.forEach((e) => md.appendChild(e)); else md.appendChild(mk('p', 'pp-msg', 'No games vs ' + r.opp + ' this season.'));
+          md.appendChild(mk('div', 'pp-md-n', 'Games this season vs ' + r.opp + '. Model: ' + (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '') + '.'));
+          ov.appendChild(md); box.appendChild(ov);
+        };
         box.appendChild(c);
       });
       if (vr.length > st.shown) {
