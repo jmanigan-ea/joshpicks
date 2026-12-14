@@ -16,7 +16,7 @@ for r in D['rows']:
         r[17]=f
     p=r[8]
     c='High' if p>=65 else 'Medium' if p>=60 else 'Low'
-    if hard or 'Weak stat' in f:c='Low'
+    if hard or 'Weak stat' in f or (r[7]=='Less' and 'Teammate out' in f):c='Low'
     r[16]=c;cnt[c]+=1
 json.dump(D,open(dst,'w'),separators=(',',':'))
 print(dict(cnt),'weak stats:',weak)
