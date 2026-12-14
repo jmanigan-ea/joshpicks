@@ -215,6 +215,8 @@
   .pp-bk-v { flex: 0 0 38%; text-align: right; color: var(--mute); }
   .pp-chip { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: #1e3a8a; color: #bfdbfe; margin-left: 4px; }
   .pp-chip.pp-od { background: #4c1d95; color: #ddd6fe; }
+  .pp-ln { flex-direction: column !important; align-items: center !important; gap: 0 !important; text-align: center; }
+  .pp-ln span.pp-st { font-size: 11.5px !important; }
   .pp-cov { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--mute); margin: -2px 0 8px; }
   .pp-cov.pp-hot { color: #4ade80; }
   .pp-cov.pp-cold { color: var(--red); }
@@ -290,6 +292,47 @@
     .pp-wrap { padding: 12px 10px 22px; border-radius: 0; }
     .pp-title { font-size: 28px; }
   }
+
+  /* cleanup pass */
+  .pp-wrap { gap: 12px !important; }
+  .pp-sub { font-size: 12px !important; margin-top: 4px !important; }
+  .pp-title { white-space: nowrap; }
+  .pp-wm em, .pp-wm strong { font-size: 26px !important; }
+  .pp-logo { width: 46px !important; height: 36px !important; }
+  .pp-brand { gap: 8px !important; }
+  .pp-h2 { font-size: 17px !important; margin-bottom: 8px !important; }
+  .pp-fbar { gap: 8px; }
+  .pp-cal { width: 40px !important; height: 40px !important; }
+  .pp-sel { flex: 1; min-width: 0; font: inherit; font-size: 14px; font-weight: 600; color: #ffffff; background: var(--pill); border: 2px solid var(--line); border-radius: 999px; padding: 9px 14px; height: 40px; }
+  #pp-conf-pills { gap: 6px; }
+  #pp-conf-pills .pp-pill { font-size: 13px; padding: 7px 13px; }
+  #pp-gamesec .pp-h2 { display: none; }
+  .pp-games { gap: 8px !important; padding-bottom: 4px !important; }
+  .pp-game { width: 118px !important; border-radius: 12px !important; }
+  .pp-gtm { font-size: 13px !important; padding: 7px 9px 0 !important; gap: 6px !important; }
+  .pp-gtm + .pp-gtm { padding-top: 3px !important; }
+  .pp-gtm .pp-av { width: 22px !important; height: 22px !important; font-size: 7px !important; }
+  .pp-gf { margin-top: 6px !important; padding: 5px 9px !important; font-size: 11px !important; flex-direction: column; gap: 0 !important; }
+  .pp-cnt { margin: 0 2px !important; font-size: 12px !important; }
+  .pp-ch { height: 52px !important; }
+  .pp-ch .pp-av { width: 38px !important; height: 38px !important; font-size: 13px !important; border-width: 2px !important; }
+  .pp-tp { font-size: 11px !important; padding: 1px 9px !important; }
+  .pp-nm { margin-top: 8px !important; font-size: 15px !important; }
+  .pp-ln { margin: 2px 0 6px !important; }
+  .pp-cov { text-align: center; font-size: 12.5px; margin-bottom: 8px; }
+  .pp-b { padding: 8px 4px !important; font-size: 13px !important; }
+  .pp-grid { gap: 8px !important; }
+  .pp-lg-1 { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .pp-lg-tm { color: var(--mute); font-size: 12px; }
+  .pp-lg-1 .pp-chip { margin-left: auto; }
+  .pp-lg-2 { font-size: 13.5px; color: #d4d7e5; margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .pp-nav { padding: 4px !important; bottom: 8px !important; }
+  .pp-nav button { padding: 7px 10px !important; font-size: 12px !important; }
+  #pp-bb-flag { width: auto !important; font-size: 12.5px !important; padding: 6px 14px !important; margin-bottom: 8px; }
+  .pp-pr { gap: 6px !important; font-size: 12.5px !important; }
+  .pp-pr-l { flex: 0 0 34% !important; }
+  .pp-pr-t { min-width: 36px; }
+  .pp-pr-v { flex: 0 0 auto !important; white-space: nowrap; }
 </style>
 
 <body>
@@ -315,7 +358,7 @@
     <h2 class="pp-pgtitle" id="pp-pgtitle" hidden>Suggested tickets</h2>
     <input type="text" class="pp-search pp-hsearch" id="pp-q" placeholder="Search" aria-label="Search a player">
     </div>
-    <p class="pp-sub" id="pp-headline"><b data-draw="n" data-source="summary" data-field="n" data-row="0">—</b> props shown across <b data-draw="gamesN" data-source="summary" data-field="games" data-row="0">—</b> games, <b data-draw="high" data-source="summary" data-field="high" data-row="0">—</b> rated High. Pulled <span data-draw="asof" data-source="summary" data-field="asof" data-row="0">—</span><span data-draw="stale"></span></p>
+    <p class="pp-sub" id="pp-headline"><b data-draw="n" data-source="summary" data-field="n" data-row="0">—</b> props · <b data-draw="gamesN" data-source="summary" data-field="games" data-row="0">—</b> games · <b data-draw="high" data-source="summary" data-field="high" data-row="0">—</b> High · Updated <span data-draw="asof" data-source="summary" data-field="asof" data-row="0">—</span><span data-draw="stale"></span></p>
   </header>
 
   <div id="pp-pg-picks">
@@ -338,7 +381,7 @@
   </section>
 
   <section id="pp-picks" data-embeddable>
-    <h2 class="pp-h2" id="pp-t-pop">All picks</h2>
+    <h2 class="pp-h2" id="pp-t-pop" hidden>All picks</h2>
     <h2 class="pp-h2" id="pp-t-vs" hidden>Versus tonight's opponent</h2>
     <h2 class="pp-h2" id="pp-t-top20" hidden>Top 20 picks tonight 🔥</h2>
     <h2 class="pp-h2" id="pp-t-top20p" hidden>Top 20, one pick per player</h2>
@@ -355,13 +398,11 @@
 
   <details id="pp-defs">
     <summary>How the numbers are made</summary>
-    <p>My proj blends season average (40%), last-10 average (35%) and last-5 average (25%), then adjusts for the opponent's defense per 100 possessions and the expected game pace.</p>
-    <p>The filled button is the side my model likes: More when my projection is above the line, Less when below. Model prob is the chance that side lands, from a normal curve around my projection, then shrunk halfway toward 50% because last night's grading showed the raw numbers ran too confident.</p>
-    <p>Hit % is how often the player went that side against today's line over the last 5 games, last 10 games and the season, from ESPN game logs.</p>
-    <p>Last vs this team is the player's most recent game this season against tonight's opponent: the stat total, whether it went over or under today's line, and the date. A check mark means it went the pick's way. One game is a small sample.</p>
-    <p>High needs a raw model prob of 66% or more (72% for Less), 15 or more games, a last-10 hit rate of 70% or more, a season hit rate of 60% or more and no flags. Medium needs raw 60% or more, 10 or more games, a last-10 hit rate of 60% or more and a season hit rate of 50% or more. Less picks are held to a higher bar and forced to Low when a teammate is out. Everything else is Low. Cards are ranked by confidence, then last-10 hit rate, then season hit rate, then model prob.</p>
-    <p>Every standard-tier line for a supported stat is listed, so each stat tab shows every player with a line, not just the best picks. Goblin and demon alternate lines are left out. Blocks, assists, FG attempted and 2-pointers attempted are watch stats: they are shown with their numbers but never rated above Low. A gap of more than 30% between projection and line is flagged and forced to Low. Players ruled Out are hidden.</p>
-    <p>Model limits: graded on one night so far (about 50% overall, High 5 of 8), opponent and pace adjustment is a simple version (half weight on the opponent's allowed rate per 100 possessions, 40% on pace, no rest days or home court yet), a usage boost when teammates are out (blend of the player's own with-and-without-teammate games and a rough half-of-production rule, weighted by how many games without) plus the Teammate out flag, no sportsbook line check, rest days are approximate.</p>
+    <p><b>Projection:</b> season average (40%), last 10 (35%) and last 5 (25%), adjusted for the opponent's defense, game pace, and teammates who are out.</p>
+    <p><b>Model %:</b> the chance the highlighted side lands, shrunk halfway toward 50% because raw numbers ran too confident.</p>
+    <p><b>Confidence:</b> High is 65% or more, Medium is 60% or more, everything else is Low. A pick is forced to Low if the player is Out or Day-To-Day, has a small sample, or the stat type has been hitting under 45%. Less picks with a teammate out also stay Low.</p>
+    <p><b>Hit rates:</b> how often the player would have covered today's line over his last 5, last 10 and the season. Vs opponent uses games against tonight's team this season only, so it is a small sample.</p>
+    <p><b>Limits:</b> no sportsbook line check, no home court or rest adjustment, and injury feeds can lag, so check late news before you play.</p>
   </details>
 
   </div>
@@ -369,13 +410,13 @@
   <div id="pp-pg-perf" hidden>
     <section class="pp-sec">
       <h2 class="pp-h2">JoshPicks performance</h2>
-      <p class="pp-pnote">Every pick is graded the next day against ESPN final box scores. Pushes and players who did not play are left out. Rows under 10 picks are faded and are not a trend yet.</p>
+      <p class="pp-pnote">Graded the next day against ESPN box scores. Pushes and DNPs are left out. Rows under 10 picks are faded.</p>
       <div class="pp-tiles" data-draw="perfTiles"></div>
     </section>
     <section class="pp-sec"><h2 class="pp-h2">By confidence</h2><div data-draw="perfConf"></div></section>
     <section class="pp-sec"><h2 class="pp-h2">More vs Less</h2><div data-draw="perfSide"></div></section>
     <section class="pp-sec"><h2 class="pp-h2">By stat</h2><div data-draw="perfStat"></div></section>
-    <section class="pp-sec"><h2 class="pp-h2">Model percent vs what happened</h2><p class="pp-pnote">If the model were well calibrated, the bar would match the stated percent. Last night's picks used the older, unshrunk percents.</p><div data-draw="perfCal"></div></section>
+    <section class="pp-sec"><h2 class="pp-h2">Model percent vs what happened</h2><p class="pp-pnote">A well calibrated model hits about as often as its stated percent.</p><div data-draw="perfCal"></div></section>
     <section class="pp-sec"><h2 class="pp-h2">Which lines cover most</h2><p class="pp-pnote">Stat plus side, 5 or more picks, best first.</p><div data-draw="perfLines"></div></section>
     <section class="pp-sec"><h2 class="pp-h2">By night</h2><div data-draw="perfNights"></div></section>
   </div>
@@ -396,8 +437,8 @@
   <div id="pp-pg-best" hidden>
     <section class="pp-sec">
       <h2 class="pp-h2">Best Bets</h2>
-      <p class="pp-pnote">Stat lines ranked by how often they have actually hit across every graded night, with tonight's picks for each underneath. Weak stats are hidden. Thin means under 50 graded picks, so treat it as a lean, not a trend.</p>
-      <button type="button" class="pp-more-btn" id="pp-bb-flag">Show flagged picks: off</button>
+      <p class="pp-pnote">Stat lines ranked by past hit rate. "Thin" means fewer than 50 graded picks.</p>
+      <button type="button" class="pp-more-btn" id="pp-bb-flag">Flagged picks: off</button>
       <div data-draw="bestBets"></div>
     </section>
   </div>
@@ -691,9 +732,12 @@ const dash = (() => {
     if (!rows.length) return;
     const order = ['Points', 'Rebounds', 'Assists', 'Pts+Rebs+Asts', 'Pts+Rebs', 'Pts+Asts', 'Rebs+Asts', '3-PT Made'];
     const have = [...new Set(rows.map((r) => r.stat))];
-    const stats = order.filter((s) => have.includes(s)).concat(have.filter((s) => !order.includes(s)).sort());
-    pill(box, 'All stats', st.stat === '', () => { st.stat = ''; st.shown = 50; redraw(); });
-    stats.forEach((s) => pill(box, s, st.stat === s, () => { st.stat = s; st.shown = 50; redraw(); }));
+    const stats = order.filter((x) => have.includes(x)).concat(have.filter((x) => !order.includes(x)).sort());
+    const sel = document.createElement('select');
+    sel.className = 'pp-sel'; sel.setAttribute('aria-label', 'Stat');
+    [['', 'All stats']].concat(stats.map((x) => [x, x])).forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; if (v === st.stat) o.selected = true; sel.appendChild(o); });
+    sel.onchange = () => { st.stat = sel.value; st.shown = 50; redraw(); };
+    box.appendChild(sel);
   });
 
   dash.draw('confPills', (box) => {
@@ -1036,19 +1080,7 @@ const dash = (() => {
     c.appendChild(ln);
     const cv = cov(r);
     c.appendChild(mk('div', 'pp-cov' + (cv.pct >= 70 ? ' pp-hot' : cv.pct >= 0 && cv.pct < 50 ? ' pp-cold' : ''), (st.win === 'L5' ? 'L5 ' : st.win === 'L10' ? 'L10 ' : '') + cv.txt));
-    const pj = mk('div', 'pp-pj');
-    pj.appendChild(document.createTextNode('Proj '));
-    num(pj, r, 'proj', 'pp-pjv');
-    pj.appendChild(document.createTextNode(' · line ' + r.line));
-    c.appendChild(pj);
-    const why = (() => {
-      const f = r.flags || '';
-      const m = [[/Large gap/, 'large gap'], [/Watch stat/, 'watch stat'], [/Small sample/, 'small sample'], [/Low minutes/, 'low minutes'], [/Minutes shift/, 'minutes shift'], [/Day-To-Day/, 'day-to-day'], [/Teammate out/, 'teammate out'], [/Small split/, 'small split']];
-      const hit = m.filter(([re]) => re.test(f)).map(([, t]) => t);
-      if (hit.length) return hit.slice(0, 2).join(', ');
-      return r.conf === 'Low' ? 'below Medium bar' : '';
-    })();
-    if (why) c.appendChild(mk('div', 'pp-why', (r.conf === 'Low' ? 'Low because: ' : 'Flag: ') + why));
+    if (/Large gap|Watch stat|Weak stat|Small sample|Low minutes|Minutes shift|Day-To-Day|Teammate out|Small split|Injury report|Out/.test(r.flags || '')) c.querySelector('.pp-rk').textContent = '#' + rank + ' ⚠';
     const bt = mk('div', 'pp-bt');
     bt.appendChild(mk('span', 'pp-b pp-less' + (r.side === 'Less' ? ' pp-pk' : ''), '↓ Less'));
     bt.appendChild(mk('span', 'pp-b pp-more' + (r.side === 'More' ? ' pp-pk' : ''), '↑ More'));
@@ -1090,7 +1122,7 @@ const dash = (() => {
       box.appendChild(pr);
       const vr = vall.filter((r) => !st.vsf || r.vs_hit === st.vsf).sort((a, b) => srt(a, b));
       if (!vr.length) { box.appendChild(mk('p', 'pp-msg', 'No picks match this filter.')); return; }
-      box.appendChild(mk('div', 'pp-cnt', 'Showing ' + Math.min(st.shown, vr.length) + ' of ' + vr.length + ' picks that have faced tonight\'s opponent this season. Covered means the last meeting went the pick\'s way, so a More pick covered if he went over, a Less pick if he went under.'));
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, vr.length) + ' of ' + vr.length + ' picks · covered = last meeting went his way · tap a card'));
       vr.slice(0, st.shown).forEach((r) => {
         const c = mk('div', 'pp-vsc' + (r.vs_hit === 'yes' ? ' pp-y' : r.vs_hit === 'no' ? ' pp-n' : ''));
         const t = mk('div', 'pp-vsc-n');
@@ -1157,7 +1189,7 @@ const dash = (() => {
     }
     if (st.tab === 'top20' || st.tab === 'top20p') { rows = rows.slice(0, 20); }
     if (!rows.length) { box.appendChild(mk('p', 'pp-msg', 'No picks match these filters.')); return; }
-    box.appendChild(mk('div', 'pp-cnt', 'Showing ' + Math.min(st.tab === 'pop' ? st.shown : 20, rows.length) + ' of ' + rows.length + ' picks, best first. Tap a card for details.'));
+    box.appendChild(mk('div', 'pp-cnt', Math.min(st.tab === 'pop' ? st.shown : 20, rows.length) + ' of ' + rows.length + ' picks · best first · tap a card'));
     rows.slice(0, st.shown).forEach((r, i) => box.appendChild(buildCard(r, i + 1)));
     if (rows.length > st.shown) {
       const m = mk('button', 'pp-more-btn', 'Show 50 more');
@@ -1368,7 +1400,7 @@ const dash = (() => {
     const rows = gRows();
     if (!rows.length) { noData(box); return; }
     ['High', 'Medium', 'Low'].forEach((c) => { const s = rows.filter((x) => x.conf === c); if (s.length) pbar(box, c === 'Medium' ? 'Medium' : c, rate(s)); });
-    box.appendChild(mk('p', 'pp-pnote', 'A working model shows High above Medium above Low. Right now the gap is small and the sample is one night.'));
+    box.appendChild(mk('p', 'pp-pnote', 'High should beat Medium, and Medium should beat Low. Small gaps mean the model is not separating picks yet.'));
   });
   dash.draw('perfSide', (box) => {
     box.replaceChildren();
@@ -1517,17 +1549,20 @@ const dash = (() => {
       hd.appendChild(mk('span', 'pp-tk-t', t.size + '-pick · ' + t.label));
       hd.appendChild(mk('span', 'pp-tk-s', t.play));
       c.appendChild(hd);
-      c.appendChild(mk('div', 'pp-tk-m', 'Est. all hit ' + t.all_hit + '% · est. at most one miss ' + t.miss_one + '%'));
+      c.appendChild(mk('div', 'pp-tk-m', 'All hit ' + t.all_hit + '% · max one miss ' + t.miss_one + '%'));
       v.forEach((l) => {
         const row = mk('div', 'pp-lg ' + (l.side === 'More' ? 'pp-h' : 'pp-m'));
         row.appendChild(mk('span', 'pp-lg-i', l.side === 'More' ? '↑' : '↓'));
         const b = mk('div', 'pp-lg-b');
-        b.appendChild(mk('b', '', l.player));
-        b.appendChild(document.createTextNode(' (' + l.team + ') '));
-        b.appendChild(mk('b', l.side === 'More' ? 'pp-ovr' : 'pp-und', (l.side === 'More' ? 'OVER ' : 'UNDER ') + l.line));
-        b.appendChild(document.createTextNode(' ' + l.stat));
-        b.appendChild(mk('span', 'pp-chip', (l.conf === 'Medium' ? 'MED' : l.conf.toUpperCase()) + ' ' + l.prob + '%'));
-        b.appendChild(mk('div', 'pp-dm', l.why));
+        const l1 = mk('div', 'pp-lg-1');
+        l1.appendChild(mk('b', '', l.player));
+        l1.appendChild(mk('span', 'pp-lg-tm', ' ' + l.team));
+        b.appendChild(l1);
+        const l2 = mk('div', 'pp-lg-2');
+        l2.appendChild(mk('b', l.side === 'More' ? 'pp-ovr' : 'pp-und', (l.side === 'More' ? 'OVER ' : 'UNDER ') + l.line));
+        l2.appendChild(document.createTextNode(' ' + l.stat));
+        l2.appendChild(mk('span', 'pp-chip', (l.conf === 'Medium' ? 'MED' : l.conf.toUpperCase()) + ' ' + l.prob + '%'));
+        b.appendChild(l2);
         row.appendChild(b);
         c.appendChild(row);
       });
