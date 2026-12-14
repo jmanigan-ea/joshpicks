@@ -333,6 +333,11 @@
   .pp-pr-l { flex: 0 0 34% !important; }
   .pp-pr-t { min-width: 36px; }
   .pp-pr-v { flex: 0 0 auto !important; white-space: nowrap; }
+  .pp-grid > .pp-pills { grid-column: 1 / -1; }
+  #pp-conf-pills { flex-wrap: wrap; overflow: visible; }
+  .pp-grid > .pp-pills { flex-wrap: wrap; overflow: visible; }
+  .pp-grid > .pp-pills .pp-pill { font-size: 13px; padding: 8px 14px; }
+  #pp-t-vs, #pp-t-top20, #pp-t-top20p { display: none !important; }
 </style>
 
 <body>
@@ -661,7 +666,7 @@ const dash = (() => {
     const cp = document.getElementById('pp-conf-pills'); if (cp) cp.hidden = f;
     ['tabs', 'statPills', 'confPills', 'gameRow', 'gameSheet', 'pickGrid', 'favGrid'].forEach((n) => dash.draw(n));
   };
-  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Top 20 players'], ['vs', 'Vs opponent'], ['fav', 'Favorites']];
+  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['vs', 'Vs opp'], ['fav', 'Favorites']];
   dash.draw('tabs', (box) => {
     box.replaceChildren();
     TABS.forEach(([k, label]) => {
