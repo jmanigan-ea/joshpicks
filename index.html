@@ -797,13 +797,13 @@
 
   let lastY = 0;
   document.addEventListener('click', (ev) => { lastY = ev.clientY + (window.scrollY || 0); }, true);
-  const mountOv = (ov, md) => {
+  const mountOv = (ov, md, anchor) => {
     const wrap = document.querySelector('.pp-wrap') || document.body;
     wrap.appendChild(ov);
-    const wr = wrap.getBoundingClientRect(), wTop = wr.top + (window.scrollY || 0);
-    const top = Math.max(8, Math.min(lastY - wTop - 100, wr.height - 640));
-    md.style.marginTop = top + 'px';
-    try { md.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    const wr = wrap.getBoundingClientRect();
+    let y = lastY - (wr.top + (window.scrollY || 0));
+    if (anchor && anchor.isConnected) y = anchor.getBoundingClientRect().top - wr.top;
+    md.style.marginTop = Math.max(8, Math.min(y - 40, wr.height - 640)) + 'px';
   };
   const vsGames = (r) => {
     const gl = (r.vs_games ? String(r.vs_games).split(';') : []).map((x) => x.split(':')).filter((x) => x.length === 2).map(([d, v]) => ({ d: d, v: Number(v) }));
@@ -836,7 +836,7 @@
     row.appendChild(mk('span', 'pp-ga-v', text));
     return row;
   };
-  const openPick = (r, rank, host) => {
+  const openPick = (r, rank, host, anchor) => {
     document.querySelectorAll('.pp-ov').forEach((e) => e.remove());
     const ov = mk('div', 'pp-ov');
     const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
@@ -955,7 +955,7 @@
       others.sort((a, b) => (R2[b.conf] - R2[a.conf]) || (nv(b.hit10) - nv(a.hit10))).forEach((q) => {
         const row = mk('div', 'pp-ar');
         row.style.cursor = 'pointer';
-        row.onclick = () => openPick(q, rank, host);
+        row.onclick = () => openPick(q, rank, host, anchor);
         const top = mk('div', 'pp-ar-t');
         top.appendChild(mk('span', 'pp-ar-s ' + (q.side === 'More' ? 'pp-up' : 'pp-dn'), (q.side === 'More' ? '↑ ' : '↓ ') + q.line + ' ' + q.stat));
         top.appendChild(mk('span', 'pp-ar-c pp-c-' + q.conf, (q.conf === 'Medium' ? 'MED' : q.conf.toUpperCase()) + (q.hit10 !== null && q.hit10 !== undefined ? ' · L10 ' + q.hit10 + '%' : '')));
@@ -963,7 +963,7 @@
       });
       md.appendChild(os);
     }
-    ov.appendChild(md); mountOv(ov, md);
+    ov.appendChild(md); mountOv(ov, md, anchor);
   };
 
   const buildCard = (r, rank) => {
@@ -1017,7 +1017,7 @@
     bt.appendChild(mk('span', 'pp-b pp-less' + (r.side === 'Less' ? ' pp-pk' : ''), '↓ Less'));
     bt.appendChild(mk('span', 'pp-b pp-more' + (r.side === 'More' ? ' pp-pk' : ''), '↑ More'));
     c.appendChild(bt);
-    c.addEventListener('click', () => openPick(r, rank, c.parentNode));
+    c.addEventListener('click', () => openPick(r, rank, c.parentNode, c));
     return c;
   };
 
@@ -1102,7 +1102,7 @@
           md.appendChild(sm);
           if (rowsEl.length) rowsEl.forEach((e) => md.appendChild(e)); else md.appendChild(mk('p', 'pp-msg', 'No games vs ' + r.opp + ' this season.'));
           md.appendChild(mk('div', 'pp-md-n', 'Games this season vs ' + r.opp + '. Model: ' + (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '') + '.'));
-          ov.appendChild(md); mountOv(ov, md);
+          ov.appendChild(md); mountOv(ov, md, c);
         };
         box.appendChild(c);
       });
@@ -1195,7 +1195,7 @@
         hd.appendChild(mk('div', 'pp-md-t', f.a + ' vs ' + f.b));
         const x = mk('button', 'pp-md-x', '×'); x.onclick = close; hd.appendChild(x);
         md.appendChild(hd);
-        ov.appendChild(md); mountOv(ov, md);
+        ov.appendChild(md); mountOv(ov, md, c);
         const h = dash.data('h2h');
         if (h.status !== 'ok') { md.appendChild(mk('p', 'pp-msg', h.status === 'loading' ? 'Loading past games…' : 'Past games did not load.')); return; }
         const gs = h.data.filter((r) => r.game === f.game).sort((r, t) => t.date.localeCompare(r.date));
