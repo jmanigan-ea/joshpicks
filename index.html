@@ -1,17 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JoshPicks</title>
-<meta name="robots" content="noindex">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b0b1c">
-<meta name="apple-mobile-web-app-title" content="JoshPicks">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style>:root{--font-anthropic-sans: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif} html,body{margin:0;background:#0b0b1c} [hidden]{display:none !important}</style>
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
 <style>
   .pp-wrap { --bg: #0b0b1c; --card: #14142a; --pill: #1d1d38; --line: #2a2a4a; --mute: #9aa0b8; --yel: #60a5fa; --grn: #22c55e; --red: #f87171; --pur: #8b5cf6; background: var(--bg); color: #ffffff; font-family: var(--font-anthropic-sans); max-width: 1000px; margin: 0 auto; padding: 16px 14px 28px; border-radius: 18px; display: flex; flex-direction: column; gap: 18px; position: relative; }
   .pp-head { padding: 4px 2px 0; }
@@ -91,6 +79,7 @@
   .pp-nav button { font: inherit; font-size: 14px; font-weight: 600; color: #ffffff; background: transparent; border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; }
   .pp-nav button:hover { background: rgba(255,255,255,0.12); }
 
+  .pp-copyreq { font: inherit; font-size: 12px; font-weight: 700; color: #ffffff; background: #1d1d38; border: 1px solid #2a2a4a; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
   .pp-pgtitle { margin: 0; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.01em; white-space: nowrap; }
   .pp-brand { display: flex; align-items: center; gap: 12px; }
   .pp-logo { width: 60px; height: 47px; flex: none; overflow: visible; }
@@ -256,7 +245,6 @@
   }
 </style>
 
-<body>
 <div class="pp-wrap" id="pp-top">
   <header class="pp-head">
     <div class="pp-toprow">
@@ -344,6 +332,19 @@
     <section class="pp-sec"><h2 class="pp-h2">By night</h2><div data-draw="perfNights"></div></section>
   </div>
 
+  <div id="pp-pg-tix" hidden>
+    <section class="pp-sec">
+      <h2 class="pp-h2">My tickets</h2>
+      <p class="pp-pnote">Money is only counted where a payout is recorded. Tell Claude the payout on a winning ticket and it updates.</p>
+      <div class="pp-tiles" data-draw="tkTiles"></div>
+    </section>
+    <section class="pp-sec"><h2 class="pp-h2">Bankroll</h2><p class="pp-pnote">Money in and out by night, with a running total. A ticket is flagged when its stake is well above your usual.</p><div data-draw="tkBank"></div></section>
+    <section class="pp-sec"><h2 class="pp-h2">Leg hit rate: JoshPicks vs your own</h2><div data-draw="tkSrc"></div></section>
+    <section class="pp-sec"><h2 class="pp-h2">Leg hit rate by line type</h2><div data-draw="tkOdds"></div></section>
+    <section class="pp-sec"><h2 class="pp-h2">Leg hit rate by stat</h2><div data-draw="tkStat"></div></section>
+    <section class="pp-sec"><h2 class="pp-h2">Past tickets</h2><div data-draw="tkCards"></div></section>
+  </div>
+
   <div id="pp-pg-sug" hidden>
     <div class="pp-sugrid" data-draw="sugCards"></div>
   </div>
@@ -369,44 +370,12 @@
   <nav class="pp-nav" aria-label="Pages">
     <button type="button" class="pp-on" data-pg="picks">Picks</button>
     <button type="button" data-pg="sug">Suggested</button>
+    <button type="button" data-pg="tix">My Tickets</button>
     <button type="button" data-pg="best">Best Bets</button>
     <button type="button" data-pg="perf">Performance</button>
   </nav>
 </div>
 
-<script>
-// Standalone runtime: stands in for the claude.ai artifact "dash" API so the same page code runs on any static host.
-const dash = (() => {
-  const loaders = {}, calcs = {}, draws = {}, cache = {};
-  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json' };
-  const run = (n) => { const f = draws[n]; if (!f) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { f(el); } catch (e) { console.error('draw ' + n, e); } }); };
-  const api = {
-    loader(n, o) { loaders[n] = o; },
-    calc(n, o) { calcs[n] = o; },
-    draw(n, fn) { if (fn) { draws[n] = fn; if (api._ready) run(n); } else { run(n); } },
-    data(n) { return cache[n] || { status: 'loading', data: [] }; },
-    async start() {
-      const t = Date.now();
-      await Promise.all(Object.keys(loaders).map(async (n) => {
-        try {
-          const r = await fetch(FILES[n] + '?t=' + t, { cache: 'no-store' });
-          if (!r.ok) throw new Error(r.status);
-          const out = loaders[n].fn({ answer: await r.json() });
-          cache[n] = { status: 'ok', data: out.rows, columns: out.columns, meta: out.meta };
-        } catch (e) { console.error('loader ' + n, e); cache[n] = { status: 'error', data: [] }; }
-      }));
-      Object.keys(calcs).forEach((n) => {
-        const c = calcs[n];
-        const ins = c.inputs.map((i) => (cache[i] && cache[i].status === 'ok' ? cache[i].data : []));
-        try { cache[n] = { status: 'ok', data: c.fn(...ins) }; } catch (e) { console.error('calc ' + n, e); cache[n] = { status: 'error', data: [] }; }
-      });
-      api._ready = true;
-      Object.keys(draws).forEach(run);
-    }
-  };
-  return api;
-})();
-</script>
 <script>
 (function () {
   const st = { vsf: '', win: 'L10', sweep: false, tab: 'pop', stat: '', games: new Set(), q: '', conf: '', inj: false, shown: 50 };
@@ -477,6 +446,27 @@ const dash = (() => {
     }
   });
 
+  dash.loader('tickets', {
+    description: 'Joins each ticket leg with its ticket (stake, payout, status) into one object per leg.',
+    fn: ({ answer }) => {
+      const tk = {};
+      answer.tickets.forEach((t) => { tk[t.id] = t; });
+      const cols = ['ticket','player','stat','side','line','actual','result','odds','jp','sport'];
+      const rows = answer.legs.map((r) => {
+        const o = {};
+        cols.forEach((c, i) => { o[c] = r[i]; });
+        const t = tk[o.ticket];
+        o.stake = t.stake; o.to_win = t.toWin; o.kind = t.type; o.picks = t.n; o.payout = t.payout; o.status = t.status; o.date = t.date || answer.date;
+        o.key = o.ticket + '|' + o.player + '|' + o.stat + '|' + o.line;
+        return o;
+      });
+      return { columns: cols.concat(['stake','to_win','kind','picks','payout','status','date','key']), rows: rows, meta: [
+        { label: 'Tickets', value: 'Read from the PrizePicks Share Lineup screenshots the user sent' },
+        { label: 'Payout', value: 'Blank means the payout has not been recorded yet' }
+      ] };
+    }
+  });
+
   dash.loader('suggested', {
     description: 'Flattens each suggested ticket into one object per leg, carrying the ticket size, label and estimates.',
     fn: ({ answer }) => {
@@ -520,10 +510,11 @@ const dash = (() => {
       Object.keys(answer.games).forEach((k) => {
         answer.games[k].forEach((g) => {
           const teams = Object.keys(g.q);
-          rows.push({ game: k, date: g.d, season: g.s, home: g.home, away: teams.find((t) => t !== g.home), q: g.q, t: g.t });
+          const aw = teams.find((t) => t !== g.home);
+          rows.push({ game: k, date: g.d, season: g.s, home: g.home, away: aw, th: g.t[g.home], ta: g.t[aw], qh: g.q[g.home].join(','), qa: g.q[aw].join(',') });
         });
       });
-      return { columns: ['game','date','season','home','away','q','t'], rows: rows, meta: [
+      return { columns: ['game','date','season','home','away','th','ta','qh','qa'], rows: rows, meta: [
         { label: 'Source', value: 'ESPN box scores for every regular season game between the two teams, 2026-27 and the two seasons before' }
       ] };
     }
@@ -638,7 +629,14 @@ const dash = (() => {
   });
   dash.draw('stale', (el) => {
     const r = summaryRow();
-    el.textContent = r && r.asof && Date.now() - Date.parse(r.asof) > 3 * 3600 * 1000 ? ' These lines are more than 3 hours old. Ask Claude for a refresh.' : '';
+    const old = r && r.asof && Date.now() - Date.parse(r.asof) > 3 * 3600 * 1000;
+    el.replaceChildren();
+    if (old) {
+      el.appendChild(document.createTextNode(' These lines are more than 3 hours old. Ask Claude for a refresh: '));
+      const cb = mk('button', 'pp-copyreq', 'Copy request'); cb.type = 'button';
+      cb.onclick = () => { try { navigator.clipboard.writeText("pull today's lines").then(() => { cb.textContent = 'Copied. Paste it in chat'; }, () => { cb.textContent = "Say: pull today's lines"; }); } catch (e) { cb.textContent = "Say: pull today's lines"; } };
+      el.appendChild(cb);
+    }
   });
 
   const pill = (box, label, on, fn) => {
@@ -1038,13 +1036,14 @@ const dash = (() => {
         const wins = {}; let sumT = 0; const qs = [0, 0, 0, 0], qn = [0, 0, 0, 0];
         gs.forEach((g) => {
           const d = g.date.split('-');
-          const ta = g.t[g.away], th = g.t[g.home], win = th > ta ? g.home : g.away;
+          const ta = Number(g.ta), th = Number(g.th), win = th > ta ? g.home : g.away;
           wins[win] = (wins[win] || 0) + 1; sumT += ta + th;
           dt.appendChild(mk('div', 'pp-fav-g', MON[Number(d[1]) - 1] + ' ' + Number(d[2]) + ' (' + (lab[g.season] || g.season) + '): ' + g.away + ' ' + ta + ' at ' + g.home + ' ' + th + ', ' + win + ' won. Total ' + (ta + th) + '.'));
-          const n = Math.max(g.q[g.home].length, g.q[g.away].length);
+          const qH = String(g.qh).split(',').map(Number), qA = String(g.qa).split(',').map(Number);
+          const n = Math.max(qH.length, qA.length);
           const parts = [];
           for (let i = 0; i < n; i++) {
-            const a = g.q[g.away][i], hh = g.q[g.home][i];
+            const a = qA[i], hh = qH[i];
             const nm = i < 4 ? 'Q' + (i + 1) : (i === 4 ? 'OT' : 'OT' + (i - 3));
             parts.push(nm + ' ' + g.away + ' ' + a + ', ' + g.home + ' ' + hh + ' (' + (a + hh) + ')');
             if (i < 4) { qs[i] += a + hh; qn[i] += 1; }
@@ -1231,18 +1230,21 @@ const dash = (() => {
     });
     const avg = ts.reduce((p, q) => p + q.stake, 0) / ts.length;
     const big = ts.filter((t) => t.stake >= avg * 1.5);
-    box.appendChild(mk('div', 'pp-tk-m', 'Average stake ' + money(avg) + ' per ticket. Largest ' + money(Math.max(...ts.map((t) => t.stake))) + '.' + (big.length ? ' Above 1.5x your average: ' + big.map((t) => '$' + t.stake + ' to win $' + t.to_win).join(', ') + '.' : ' No ticket is above 1.5x your average.')));
+    box.appendChild(mk('div', 'pp-tk-m', 'Average stake ' + money(avg) + ' per ticket. Largest ' + money(Math.max(...ts.map((t) => t.stake))) + '.' + (big.length ? ' Above 1.5x your average: ' + big.map((t) => '$' + t.stake + (t.to_win == null ? '' : ' to win $' + t.to_win)).join(', ') + '.' : ' No ticket is above 1.5x your average.')));
   });
   dash.draw('tkCards', (box) => {
     box.replaceChildren();
     const legs = tRows();
     if (!legs.length) { box.appendChild(mk('p', 'pp-msg', 'No tickets logged yet.')); return; }
-    [...grp(legs, (x) => x.ticket).entries()].forEach(([id, v]) => {
+    const num = (id) => parseInt(String(id).replace(/\D/g, ''), 10) || 0;
+    const all = [...grp(legs, (x) => x.ticket).entries()].sort((a, b) => String(b[1][0].date).localeCompare(String(a[1][0].date)) || num(b[0]) - num(a[0]));
+    const cards = [];
+    all.forEach(([id, v], idx) => {
       const t = v[0];
       const win = /^Won/.test(t.status);
       const c = mk('div', 'pp-tk ' + (win ? 'pp-w' : /Loss/.test(t.status) ? 'pp-x' : ''));
       const hd = mk('div', 'pp-tk-h');
-      hd.appendChild(mk('span', 'pp-tk-t', '$' + t.stake + ' to win $' + t.to_win));
+      hd.appendChild(mk('span', 'pp-tk-t', '$' + t.stake + (t.to_win == null ? '' : ' to win $' + t.to_win)));
       hd.appendChild(mk('span', 'pp-tk-s', t.status));
       c.appendChild(hd);
       const r = rate(v);
@@ -1258,8 +1260,16 @@ const dash = (() => {
         row.appendChild(b);
         c.appendChild(row);
       });
+      if (idx >= 3) c.hidden = true;
+      cards.push(c);
       box.appendChild(c);
     });
+    if (all.length > 3) {
+      const m = mk('button', 'pp-more-btn', 'See more (' + (all.length - 3) + ')'); m.type = 'button'; m.style.width = '100%';
+      let open = false;
+      m.onclick = () => { open = !open; cards.forEach((c, i) => { if (i >= 3) c.hidden = !open; }); m.textContent = open ? 'See less' : 'See more (' + (all.length - 3) + ')'; };
+      box.appendChild(m);
+    }
   });
   dash.draw('tkSrc', (box) => {
     box.replaceChildren();
@@ -1380,9 +1390,4 @@ const dash = (() => {
   if (sh) sh.addEventListener('click', (ev) => { if (ev.target === sh) sh.hidden = true; });
 
 })();
-
-  dash.start();
 </script>
-
-</body>
-</html>
