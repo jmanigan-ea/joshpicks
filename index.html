@@ -102,6 +102,11 @@
   .pp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .pp-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--pill); color: #d4d7e5; }
   .pp-chip-w { color: var(--yel); border: 1px solid var(--line); }
+  .pp-mu-v { display: inline-block; font-size: 13px; font-weight: 800; color: #0b0b1c; padding: 4px 12px; border-radius: 999px; }
+  .pp-mu-strip { display: flex; gap: 2px; margin-top: 10px; height: 18px; align-items: stretch; }
+  .pp-mu-seg { flex: 1; border-radius: 2px; opacity: .45; }
+  .pp-mu-on { opacity: 1; outline: 2px solid #ffffff; outline-offset: 1px; transform: scaleY(1.35); }
+  .pp-mu-lab { display: flex; justify-content: space-between; font-size: 11px; color: var(--mute); margin-top: 4px; }
   .pp-fav-d { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
   .pp-fav-g { font-size: 13px; line-height: 1.5; color: #ffffff; margin-top: 6px; }
   .pp-fav-q { font-size: 12px; line-height: 1.5; color: #d4d7e5; }
@@ -921,10 +926,25 @@ const dash = (() => {
     const ms = mk('div', 'pp-sec');
     ms.appendChild(mk('div', 'pp-sec-h', 'Matchup'));
     if (!isNaN(rk) && rk > 0) {
-      const fav = more ? rk <= 10 : rk >= 21;
-      const unf = more ? rk >= 21 : rk <= 10;
-      ms.appendChild(gauge(r.opp + ' D', (31 - rk) / 30 * 100, rk + ' of 30', fav ? 'pp-g-hot' : unf ? 'pp-g-cold' : 'pp-g-mid'));
-      ms.appendChild(mk('div', 'pp-md-n', 'Fuller bar means they allow more of this stat (1 of 30 = most).'));
+      const ease = more ? 31 - rk : rk;
+      const verdict = ease >= 21 ? 'Good matchup' : ease <= 10 ? 'Tough matchup' : 'Neutral matchup';
+      const vc = ease >= 21 ? 'pp-g-hot' : ease <= 10 ? 'pp-g-cold' : 'pp-g-mid';
+      const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10 > 3 ? 0 : n % 10] || 'th');
+      const top = mk('div', 'pp-mu-top');
+      top.appendChild(mk('span', 'pp-mu-v ' + vc, verdict + ' for ' + r.side));
+      ms.appendChild(top);
+      const strip = mk('div', 'pp-mu-strip');
+      for (let i = 1; i <= 30; i++) {
+        const seg = mk('i', 'pp-mu-seg' + (i === ease ? ' pp-mu-on' : ''));
+        seg.style.background = i <= 10 ? '#f87171' : i >= 21 ? '#4ade80' : '#60a5fa';
+        strip.appendChild(seg);
+      }
+      ms.appendChild(strip);
+      const lab = mk('div', 'pp-mu-lab');
+      lab.appendChild(mk('span', '', 'Tough'));
+      lab.appendChild(mk('span', '', 'Easy'));
+      ms.appendChild(lab);
+      ms.appendChild(mk('div', 'pp-md-n', r.opp + ' allow the ' + ord(rk) + ' most ' + r.stat + ' of 30 teams. The marker shows how easy that is for a ' + r.side + ' pick.'));
     }
     const chips = mk('div', 'pp-chips');
     if (r.minutes) chips.appendChild(mk('span', 'pp-chip', r.minutes + ' min'));
