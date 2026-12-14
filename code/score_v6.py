@@ -57,10 +57,14 @@ def lgRate(f):
 def oppRate(a,f):return f(T[a]['alw'])/T[a]['poss']*100
 W=lambda s:0.25 if s in('Personal Fouls','Steals','Blks+Stls') else 0 if s=='Blocked Shots' else 0.5
 # ---- injuries
+import os
+for x in [y for y in os.environ.get('EXTRA_OUT','').split('|') if y]:
+    R['inj'].append([x,'', 'Out','Added by Joshua',None])
 today=asof[:10]
 D=datetime.date.fromisoformat(today)
 inj={}
 for n,tn,stt,cm,iid in R['inj']:
+    if nm(n) in inj and inj[nm(n)]['status']=='Out' and stt!='Out':continue
     inj[nm(n)]={'status':stt,'id':iid,'cm':cm}
 outsBy=collections.defaultdict(list)  # team -> list of (id,name)
 idname={}
