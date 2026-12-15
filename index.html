@@ -364,7 +364,7 @@
     <h2 class="pp-pgtitle" id="pp-pgtitle" hidden>Suggested tickets</h2>
     <input type="text" class="pp-search pp-hsearch" id="pp-q" placeholder="Search" aria-label="Search a player">
     </div>
-    <p class="pp-sub" id="pp-headline"><b data-draw="n" data-source="summary" data-field="n" data-row="0">—</b> props · <b data-draw="gamesN" data-source="summary" data-field="games" data-row="0">—</b> games · <b data-draw="high" data-source="summary" data-field="high" data-row="0">—</b> High · Updated <span data-draw="asof" data-source="summary" data-field="asof" data-row="0">—</span><span data-draw="stale"></span></p>
+    <p class="pp-sub" id="pp-headline"><b data-draw="n" data-source="summary" data-field="n" data-row="0">—</b> props · <b data-draw="gamesN" data-source="summary" data-field="games" data-row="0">—</b> games · <b data-draw="high" data-source="summary" data-field="high" data-row="0">—</b> High · Updated <span data-draw="asof" data-source="summary" data-field="asof" data-row="0">—</span><span data-draw="stale"></span><span class="pp-skip" data-draw="skip"></span></p>
   </header>
 
   <div id="pp-pg-picks">
@@ -508,6 +508,7 @@ const dash = (() => {
         o.matchup = o.team + ' vs ' + o.opp + ' · ' + o.tip;
         o.id = o.player + '|' + o.stat + '|' + o.line;
         o.asof = answer.asOf;
+        o.skipped = (answer.skipped || []).join('; ');
         if (o.vs_val === null || o.vs_val === undefined) {
           o.vs_text = 'No game yet';
           o.vs_hit = '';
@@ -521,7 +522,7 @@ const dash = (() => {
         return o;
       });
       return {
-        columns: cols.concat(['game', 'matchup', 'id', 'asof', 'vs_text', 'vs_hit']),
+        columns: cols.concat(['game', 'matchup', 'id', 'asof', 'skipped', 'vs_text', 'vs_hit']),
         rows: rows,
         meta: [
           { label: 'Lines', value: 'PrizePicks API Playground, standard tier, NBA, read 2026-12-11' },
@@ -633,7 +634,8 @@ const dash = (() => {
       n: props.length,
       games: new Set(props.map((r) => r.game)).size,
       high: props.filter((r) => r.conf === 'High').length,
-      asof: props.length ? props[0].asof : null
+      asof: props.length ? props[0].asof : null,
+      skipped: props.length ? props[0].skipped : ''
     }]
   });
 
@@ -720,6 +722,10 @@ const dash = (() => {
   dash.draw('asof', (el) => {
     const r = summaryRow();
     el.textContent = r && r.asof ? fmtAsOf(r.asof) : '—';
+  });
+  dash.draw('skip', (el) => {
+    const r = summaryRow();
+    el.textContent = r && r.skipped ? ' Not scored (too little data): ' + r.skipped + '.' : '';
   });
   dash.draw('stale', (el) => {
     const r = summaryRow();

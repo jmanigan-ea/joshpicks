@@ -8,6 +8,7 @@ FIX={'SA':'SAS','NY':'NYK','GS':'GSW','NO':'NOP','WSH':'WAS','UTAH':'UTA'}
 fx=lambda a:FIX.get(a,a)
 # ---- logs & team totals
 logs=collections.defaultdict(list)   # id -> list of game dicts
+SKIP={}
 tgames=collections.defaultdict(list) # team -> list of (date, set(player ids with min>0), totals, opp totals, opp)
 name2id={};id2team={}
 for a in R['ro']:
@@ -41,11 +42,11 @@ for t,gs in tgames.items():
     for _,_,a,b,_ in gs:own.update(a);alw.update(b)
     T[t]={'g':len(gs),'poss':P,'own':own,'alw':alw}
 teams=list(T)
-FN={'Points':lambda g:g['pts'],'Rebounds':lambda g:g['reb'],'Assists':lambda g:g['ast'],'Pts+Rebs+Asts':lambda g:g['pts']+g['reb']+g['ast'],'Pts+Rebs':lambda g:g['pts']+g['reb'],'Pts+Asts':lambda g:g['pts']+g['ast'],'Rebs+Asts':lambda g:g['reb']+g['ast'],'3-PT Made':lambda g:g['tpm'],'3-PT Attempted':lambda g:g['tpa'],'FG Made':lambda g:g['fgm'],'FG Attempted':lambda g:g['fga'],'Free Throws Made':lambda g:g['ftm'],'Free Throws Attempted':lambda g:g['fta'],'Two Pointers Made':lambda g:g['fgm']-g['tpm'],'Two Pointers Attempted':lambda g:g['fga']-g['tpa'],'Steals':lambda g:g['stl'],'Blocked Shots':lambda g:g['blk'],'Blks+Stls':lambda g:g['blk']+g['stl'],'Turnovers':lambda g:g['to'],'Personal Fouls':lambda g:g['pf']}
-WATCH={'Blocked Shots','Two Pointers Attempted','FG Attempted','Assists'}
+FN={'Points':lambda g:g['pts'],'Rebounds':lambda g:g['reb'],'Assists':lambda g:g['ast'],'Pts+Rebs+Asts':lambda g:g['pts']+g['reb']+g['ast'],'Pts+Rebs':lambda g:g['pts']+g['reb'],'Pts+Asts':lambda g:g['pts']+g['ast'],'Rebs+Asts':lambda g:g['reb']+g['ast'],'3-PT Made':lambda g:g['tpm'],'3-PT Attempted':lambda g:g['tpa'],'FG Made':lambda g:g['fgm'],'FG Attempted':lambda g:g['fga'],'Free Throws Made':lambda g:g['ftm'],'Free Throws Attempted':lambda g:g['fta'],'Two Pointers Made':lambda g:g['fgm']-g['tpm'],'Two Pointers Attempted':lambda g:g['fga']-g['tpa'],'Steals':lambda g:g['stl'],'Blocked Shots':lambda g:g['blk'],'Blks+Stls':lambda g:g['blk']+g['stl'],'Turnovers':lambda g:g['to'],'Personal Fouls':lambda g:g['pf'],'Fantasy Score':lambda g:g['pts']+1.2*g['reb']+1.5*g['ast']+3*g['blk']+3*g['stl']-g['to'],'Offensive Rebounds':lambda g:g['oreb'],'Defensive Rebounds':lambda g:g['reb']-g['oreb']}
+WATCH={'Offensive Rebounds','Defensive Rebounds','Blocked Shots','Two Pointers Attempted','FG Attempted','Assists'}
 mean=lambda a:sum(a)/len(a)
 # Volume lift when a rotation teammate is out. Calibrated on 2,824 season player-games (one 26+ min teammate out: points +10%, assists +11%, FGA +10%, rebounds about +2%).
-LIFT={'Points':.10,'Rebounds':.02,'Assists':.11,'Pts+Rebs+Asts':.08,'Pts+Rebs':.07,'Pts+Asts':.10,'Rebs+Asts':.05,'3-PT Made':.07,'3-PT Attempted':.07,'FG Made':.09,'FG Attempted':.10,'Free Throws Made':.12,'Free Throws Attempted':.14,'Two Pointers Made':.09,'Two Pointers Attempted':.11,'Turnovers':.09,'Steals':.03,'Blocked Shots':.03,'Blks+Stls':.03,'Personal Fouls':.03}
+LIFT={'Points':.10,'Rebounds':.02,'Assists':.11,'Pts+Rebs+Asts':.08,'Pts+Rebs':.07,'Pts+Asts':.10,'Rebs+Asts':.05,'3-PT Made':.07,'3-PT Attempted':.07,'FG Made':.09,'FG Attempted':.10,'Free Throws Made':.12,'Free Throws Attempted':.14,'Two Pointers Made':.09,'Two Pointers Attempted':.11,'Turnovers':.09,'Steals':.03,'Blocked Shots':.03,'Blks+Stls':.03,'Personal Fouls':.03,'Fantasy Score':.08,'Offensive Rebounds':.03,'Defensive Rebounds':.02}
 def sd(a):
     m=mean(a);return math.sqrt(mean([(x-m)**2 for x in a]))
 def Phi(z):return 0.5*(1+math.erf(z/math.sqrt(2)))
@@ -105,11 +106,14 @@ for b in R['board']:
     if key in seen:continue
     seen.add(key)
     n=ALIAS.get(nm(name),nm(name));pid=name2id.get(n)
-    if not pid or pid not in logs:continue
+    if not pid or pid not in logs:
+        SKIP.setdefault(name,0);continue
     ij=inj.get(n)
     if ij and ij['status']=='Out':continue
     games=logs[pid];games=[g for g in games if g['team']==games[0]['team'] or True]
-    if len(games)<3 or team not in T or opp not in T:continue
+    if len(games)<3 or team not in T or opp not in T:
+        if len(games)<3:SKIP[name]=len(games)
+        continue
     f=FN[stat];v=[f(g) for g in games]
     S=mean(v);L10=mean(v[:10]);L5=mean(v[:5]);base=0.4*S+0.35*L10+0.25*L5
     lr=lgRate(f);ofac=1+W(stat)*(oppRate(opp,f)/lr-1) if lr else 1
@@ -217,7 +221,7 @@ for b in R['board']:
         hist='Vs %s: %d game%s, averaged %.1f %s, over %g in %d of %d (%s). Show only, not in the projection.'%(opp,len(allv),'' if len(allv)==1 else 's',mean(allv),stat,line,ov,len(allv),'; '.join(parts))
     edge=abs(proj-line)
     rows.append([name,team,opp,tip,stat,line,round(proj,2),side,round(shr*100),round(edge,2),round(edge/max(line,0.1)*100,1),cov(v[:5]),cov(v[:10]),cov(v),len(v),rk,'Low',allflags,','.join(str(int(x)) if float(x).is_integer() else str(x) for x in v[:10]),'%g/%g/%g'%(round(S,1),round(L10,1),round(L5,1)),round(ms),vdate,vval,len(vs),','.join(g['opp'] for g in games[:10]),role,hist,';'.join('%s:%g'%(g['date'][5:],f(g)) for g in vs),json.dumps(ks,separators=(',',':'))])
-json.dump({'asOf':asof,'outs':{t:[idname.get(i,'?') for i in l] for t,l in outsBy.items() if any(g['game'] for g in [{'game':1}])},'rows':rows},open(outp,'w'),separators=(',',':'))
+json.dump({'asOf':asof,'skipped':['%s (%s)'%(k,'no games yet' if v==0 else '%d game%s this season'%(v,'' if v==1 else 's')) for k,v in sorted(SKIP.items())],'outs':{t:[idname.get(i,'?') for i in l] for t,l in outsBy.items() if any(g['game'] for g in [{'game':1}])},'rows':rows},open(outp,'w'),separators=(',',':'))
 # games
 gl=[]
 for g in GM:
