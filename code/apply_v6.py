@@ -19,7 +19,7 @@ for r in D['rows']:
             l10=float(r[19].split('/')[1])
         except Exception:
             l10=None
-        if l10 is not None and r[5]>l10*1.25:
+        if l10 is not None and r[5]>l10*1.25 and 'Blended into the projection' not in f:
             m=f.split('Teammate out: ')[1].split(' is out')[0] if 'Teammate out: ' in f else 'A teammate'
             f=(f+'; ' if f else '')+f"Role change: {m} is out and the line is far above his recent average, so his averages do not apply"
             r[17]=f;r[8]=50;r[9]=0;r[10]=0;cnt['NoRead']+=1
