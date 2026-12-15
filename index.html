@@ -500,7 +500,7 @@ const dash = (() => {
   dash.loader('props', {
     description: 'Turns each compact row of the file into one object per prop and adds the game label, row key, pull time and last-game-vs-opponent text.',
     fn: ({ answer }) => {
-      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games'];
+      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit'];
       const rows = answer.rows.map((r) => {
         const o = {};
         cols.forEach((c, i) => { o[c] = r[i]; });
@@ -1037,6 +1037,32 @@ const dash = (() => {
       if (r.hist) ws.appendChild(mk('div', 'pp-dm', r.hist));
       md.appendChild(ws);
     }
+    // key teammate with/without split
+    (Array.isArray(r.keysplit) ? r.keysplit : []).forEach((k) => {
+      const nm = k[0], nWo = k[1], avWo = k[2], mWo = k[4], nWi = k[5], avWi = k[6], mWi = k[7], vals = k[8] || [];
+      const ks = mk('div', 'pp-sec');
+      ks.appendChild(mk('div', 'pp-sec-h', 'With and without ' + nm));
+      const grid = (a1, b1, c1, d1, bold) => {
+        const rw = mk('div', 'pp-dm');
+        rw.style.display = 'grid';
+        rw.style.gridTemplateColumns = '1.3fr .6fr .8fr 1fr';
+        rw.style.gap = '6px';
+        if (bold) rw.style.opacity = '.7';
+        [a1, b1, c1, d1].forEach((t) => rw.appendChild(mk('span', '', t)));
+        return rw;
+      };
+      ks.appendChild(grid('', 'Games', 'Minutes', 'Avg ' + r.stat, true));
+      ks.appendChild(grid('Without ' + nm.split(' ').slice(-1)[0], String(nWo), nWo ? String(mWo) : '-', nWo ? avWo.toFixed(1) : '-', false));
+      ks.appendChild(grid('With ' + nm.split(' ').slice(-1)[0], String(nWi), String(mWi), avWi.toFixed(1), false));
+      if (nWo) {
+        const ln2 = Number(r.line);
+        const over = vals.filter((v) => v > ln2).length;
+        ks.appendChild(mk('div', 'pp-dm', 'Games without him: ' + vals.join(', ') + '. Over ' + ln2 + ' in ' + over + ' of ' + vals.length + '.' + (nWo < 5 ? ' Only ' + nWo + ' game' + (nWo === 1 ? '' : 's') + ', so treat it as a hint, not a rule.' : '')));
+      } else {
+        ks.appendChild(mk('div', 'pp-dm', 'No games this season without him, so there is nothing to compare.'));
+      }
+      md.appendChild(ks);
+    });
     // other picks for this player
     const others = rowsOf().filter((q) => q.player === r.player && q.id !== r.id);
     if (others.length) {

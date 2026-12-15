@@ -28,7 +28,7 @@ for eid,dt,teams,rows in R['g']:
     for r in rows:
         t=fx(r[2]);o=[x for x in ts if x!=t][0]
         if r[4]<=0:continue
-        g=dict(zip(['id','name','team','st']+K,r));g['date']=date;g['opp']=o;g['eid']=eid
+        g=dict(zip(['id','name','team','st']+K,r));g['team']=t;g['date']=date;g['opp']=o;g['eid']=eid
         logs[r[0]].append(g)
         name2id.setdefault(nm(r[1]),r[0]);id2team.setdefault(r[0],t)
 for k in logs:logs[k].sort(key=lambda g:g['date'],reverse=True)
@@ -178,6 +178,16 @@ for b in R['board']:
         for lbl,gg in(('Without '+mj,wo),('With them',wi)):
             if gg:
                 ss=[g for g in gg if g['st']];role+=' %s: started %d of %d games, %d min, averaging %.1f %s%s.'%(lbl,len(ss),len(gg),round(mean([g['min'] for g in gg])),mean([f(g) for g in gg]),stat,'' if not ss else ' (%.1f in the starts)'%mean([f(g) for g in ss]))
+    # key-teammate split: one entry per star teammate (26+ min) who is out tonight
+    ks=[]
+    if mates:
+        tg2={t[0]:t[1] for t in tgames[team]}
+        for i in mates:
+            if not(logs.get(i) and mean([g['min'] for g in logs[i][:10]])>=26):continue
+            wo1=[g for g in games if g['team']==team and g['date'] in tg2 and i not in tg2[g['date']]]
+            wi1=[g for g in games if g['team']==team and g['date'] in tg2 and i in tg2[g['date']]]
+            if not wi1:continue
+            ks.append([idname.get(i,'?'),len(wo1),round(mean([f(g) for g in wo1]),1) if wo1 else None,None,round(mean([g['min'] for g in wo1])) if wo1 else None,len(wi1),round(mean([f(g) for g in wi1]),1),round(mean([g['min'] for g in wi1])),[round(f(g),1) for g in wo1][:8]])
     # vs opp this season
     vs=[g for g in games if g['opp']==opp]
     vdate=vval=None
@@ -205,7 +215,7 @@ for b in R['board']:
             if byS[k]:parts.append('%s %s'%(l,', '.join(('%g'%x) for x in byS[k])))
         hist='Vs %s: %d game%s, averaged %.1f %s, over %g in %d of %d (%s). Show only, not in the projection.'%(opp,len(allv),'' if len(allv)==1 else 's',mean(allv),stat,line,ov,len(allv),'; '.join(parts))
     edge=abs(proj-line)
-    rows.append([name,team,opp,tip,stat,line,round(proj,2),side,round(shr*100),round(edge,2),round(edge/max(line,0.1)*100,1),cov(v[:5]),cov(v[:10]),cov(v),len(v),rk,'Low',allflags,','.join(str(int(x)) if float(x).is_integer() else str(x) for x in v[:10]),'%g/%g/%g'%(round(S,1),round(L10,1),round(L5,1)),round(ms),vdate,vval,len(vs),','.join(g['opp'] for g in games[:10]),role,hist,';'.join('%s:%g'%(g['date'][5:],f(g)) for g in vs)])
+    rows.append([name,team,opp,tip,stat,line,round(proj,2),side,round(shr*100),round(edge,2),round(edge/max(line,0.1)*100,1),cov(v[:5]),cov(v[:10]),cov(v),len(v),rk,'Low',allflags,','.join(str(int(x)) if float(x).is_integer() else str(x) for x in v[:10]),'%g/%g/%g'%(round(S,1),round(L10,1),round(L5,1)),round(ms),vdate,vval,len(vs),','.join(g['opp'] for g in games[:10]),role,hist,';'.join('%s:%g'%(g['date'][5:],f(g)) for g in vs),ks])
 json.dump({'asOf':asof,'outs':{t:[idname.get(i,'?') for i in l] for t,l in outsBy.items() if any(g['game'] for g in [{'game':1}])},'rows':rows},open(outp,'w'),separators=(',',':'))
 # games
 gl=[]
