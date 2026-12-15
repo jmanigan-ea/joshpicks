@@ -14,6 +14,15 @@ for r in D['rows']:
     if r[4] in weak and 'Weak stat' not in f:
         h,n=weak[r[4]];f=(f+'; ' if f else '')+f"Weak stat: {r[4]} has hit only {h} of {n} graded picks"
         r[17]=f
+    if r[7]=='Less' and 'Teammate out' in f and r[19]:
+        try:
+            l10=float(r[19].split('/')[1])
+        except Exception:
+            l10=None
+        if l10 is not None and r[5]>l10*1.25:
+            m=f.split('Teammate out: ')[1].split(' is out')[0] if 'Teammate out: ' in f else 'A teammate'
+            f=(f+'; ' if f else '')+f"Role change: {m} is out and the line is far above his recent average, so his averages do not apply"
+            r[17]=f;r[8]=50;r[9]=0;r[10]=0;cnt['NoRead']+=1
     p=r[8]
     c='High' if p>=65 else 'Medium' if p>=60 else 'Low'
     if hard or 'Weak stat' in f or (r[7]=='Less' and 'Teammate out' in f):c='Low'

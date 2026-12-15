@@ -338,6 +338,7 @@
   .pp-grid > .pp-pills { flex-wrap: wrap; overflow: visible; }
   .pp-grid > .pp-pills .pp-pill { font-size: 13px; padding: 8px 14px; }
   #pp-t-vs, #pp-t-top20, #pp-t-top20p { display: none !important; }
+  .pp-sw { text-align: center; font-size: 11.5px; color: var(--yel); margin: -2px 0 8px; }
 </style>
 
 <body>
@@ -875,6 +876,9 @@ const dash = (() => {
       io.observe(wrap);
     } catch (e) { fallback(); }
   };
+  const FLAGMAP = [[/Role change/, 'Role change'], [/Large gap/, 'Large gap'], [/Watch stat/, 'Watch stat'], [/Weak stat/, 'Weak stat'], [/Small sample/, 'Small sample'], [/Low minutes/, 'Low minutes'], [/Minutes shift/, 'Minutes shift'], [/Day-To-Day/, 'Day-to-day'], [/Teammate out/, 'Teammate out'], [/Small split/, 'Small split'], [/(^|; )Out\b/, 'Out']];
+  const cfTxt = (r) => /Role change/.test(r.flags || '') ? 'NO READ' : (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '');
+  const shortWhy = (r) => FLAGMAP.filter(([re]) => re.test(r.flags || '')).map((x) => x[1]).slice(0, 2).join(' · ');
   const vsGames = (r) => {
     const gl = (r.vs_games ? String(r.vs_games).split(';') : []).map((x) => x.split(':')).filter((x) => x.length === 2).map(([d, v]) => ({ d: d, v: Number(v) }));
     if (!gl.length && r.vs_val !== null && r.vs_val !== undefined) gl.push({ d: r.vs_date, v: Number(r.vs_val) });
@@ -926,7 +930,7 @@ const dash = (() => {
     md.appendChild(hd);
     const pk = mk('div', 'pp-pk-row');
     pk.appendChild(mk('span', 'pp-pk-s ' + (more ? 'pp-up' : 'pp-dn'), (more ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat));
-    pk.appendChild(mk('span', 'pp-ar-c pp-c-' + r.conf, (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '')));
+    pk.appendChild(mk('span', 'pp-ar-c pp-c-' + r.conf, cfTxt(r)));
     md.appendChild(pk);
     const rs = dash.data('results');
     if (rs.status === 'ok') {
@@ -1012,7 +1016,7 @@ const dash = (() => {
     const chips = mk('div', 'pp-chips');
     if (r.minutes) chips.appendChild(mk('span', 'pp-chip', r.minutes + ' min'));
     const fl = String(r.flags || '');
-    [[/Large gap/, 'Large gap'], [/Watch stat/, 'Watch stat'], [/Weak stat/, 'Weak stat'], [/Small sample/, 'Small sample'], [/Low minutes/, 'Low minutes'], [/Minutes shift/, 'Minutes shift'], [/Day-To-Day/, 'Day-to-day'], [/Teammate out/, 'Teammate out'], [/Small split/, 'Small split'], [/Out\b/, 'Out']].forEach(([re, t]) => { if (re.test(fl)) chips.appendChild(mk('span', 'pp-chip pp-chip-w', t)); });
+    FLAGMAP.forEach(([re, t]) => { if (re.test(fl)) chips.appendChild(mk('span', 'pp-chip pp-chip-w', t)); });
     if (!chips.childNodes.length) chips.appendChild(mk('span', 'pp-chip', 'No flags'));
     ms.appendChild(chips);
     md.appendChild(ms);
@@ -1020,6 +1024,7 @@ const dash = (() => {
     {
       const pts = [];
       if (!isNaN(pj)) pts.push('Projection ' + pj.toFixed(1) + ' vs line ' + ln + (r.edge_pct !== null && r.edge_pct !== undefined ? ' (' + Math.round(r.edge_pct) + '% gap).' : '.'));
+      if (/Role change/.test(fl)) pts.unshift('No read: ' + (fl.match(/Role change: ([^;]*)/) || ['', ''])[1] + '.');
       const tm = fl.match(/Teammate out: ([^;]*)/);
       if (tm) pts.push(tm[1].replace(/, so his role may change/, '') + '; usage change is in the projection.');
       const wo = fl.match(/(Without [^;]*?Blended into the projection at \d+% weight)/);
@@ -1056,7 +1061,7 @@ const dash = (() => {
     c.setAttribute('data-key', encodeURIComponent(r.id));
     const h = mk('div', 'pp-ch');
     h.appendChild(mk('span', 'pp-rk', '#' + rank));
-    h.appendChild(mk('span', 'pp-cf', (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '')));
+    h.appendChild(mk('span', 'pp-cf', cfTxt(r)));
     const av = mk('span', 'pp-av', initials(r.player));
     av.style.background = teamBg(r.team);
     h.appendChild(av);
@@ -1085,10 +1090,13 @@ const dash = (() => {
     c.appendChild(ln);
     const cv = cov(r);
     c.appendChild(mk('div', 'pp-cov' + (cv.pct >= 70 ? ' pp-hot' : cv.pct >= 0 && cv.pct < 50 ? ' pp-cold' : ''), (st.win === 'L5' ? 'L5 ' : st.win === 'L10' ? 'L10 ' : '') + cv.txt));
-    if (/Large gap|Watch stat|Weak stat|Small sample|Low minutes|Minutes shift|Day-To-Day|Teammate out|Small split|Injury report|Out/.test(r.flags || '')) c.querySelector('.pp-rk').textContent = '#' + rank + ' ⚠';
+    if (/Role change|Large gap|Watch stat|Weak stat|Small sample|Low minutes|Minutes shift|Day-To-Day|Teammate out|Small split|Injury report|Out/.test(r.flags || '')) c.querySelector('.pp-rk').textContent = '#' + rank + ' ⚠';
+    const sw = shortWhy(r);
+    if (sw) c.appendChild(mk('div', 'pp-sw', sw));
+    const nr = /Role change/.test(r.flags || '');
     const bt = mk('div', 'pp-bt');
-    bt.appendChild(mk('span', 'pp-b pp-less' + (r.side === 'Less' ? ' pp-pk' : ''), '↓ Less'));
-    bt.appendChild(mk('span', 'pp-b pp-more' + (r.side === 'More' ? ' pp-pk' : ''), '↑ More'));
+    bt.appendChild(mk('span', 'pp-b pp-less' + (r.side === 'Less' && !nr ? ' pp-pk' : ''), '↓ Less'));
+    bt.appendChild(mk('span', 'pp-b pp-more' + (r.side === 'More' && !nr ? ' pp-pk' : ''), '↑ More'));
     c.appendChild(bt);
     c.addEventListener('click', () => openPick(r, rank, c.parentNode, c));
     return c;
@@ -1137,7 +1145,7 @@ const dash = (() => {
         c.appendChild(t);
         c.appendChild(mk('div', 'pp-vsc-p', (r.side === 'More' ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat));
         c.appendChild(mk('div', 'pp-vsc-m', 'Last vs ' + r.opp + ': ' + r.vs_text));
-        c.appendChild(mk('div', 'pp-vsc-m', r.vs_n + (r.vs_n === 1 ? ' game' : ' games') + ' vs ' + r.opp + ' this season · ' + (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '') + ' · tap for details'));
+        c.appendChild(mk('div', 'pp-vsc-m', r.vs_n + (r.vs_n === 1 ? ' game' : ' games') + ' vs ' + r.opp + ' this season · ' + cfTxt(r) + ' · tap for details'));
         const gl = (r.vs_games ? String(r.vs_games).split(';') : []).map((x) => x.split(':')).filter((x) => x.length === 2);
         if (!gl.length && r.vs_val !== null && r.vs_val !== undefined) gl.push([r.vs_date, String(r.vs_val)]);
         c.style.cursor = 'pointer';
@@ -1174,7 +1182,7 @@ const dash = (() => {
           });
           md.appendChild(sm);
           if (rowsEl.length) rowsEl.forEach((e) => md.appendChild(e)); else md.appendChild(mk('p', 'pp-msg', 'No games vs ' + r.opp + ' this season.'));
-          md.appendChild(mk('div', 'pp-md-n', 'Games this season vs ' + r.opp + '. Model: ' + (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '') + '.'));
+          md.appendChild(mk('div', 'pp-md-n', 'Games this season vs ' + r.opp + '. Model: ' + cfTxt(r) + '.'));
           ov.appendChild(md); mountOv(ov, md, c);
         };
         box.appendChild(c);
@@ -1593,7 +1601,7 @@ const dash = (() => {
     const weak = new Set([...byStat.entries()].filter(([, v]) => { const r = rate(v); return r.n >= 30 && r.h / r.n < 0.45; }).map(([k]) => k));
     const lines = [...grp(gr, (x) => x.stat + '|' + x.side).entries()].map(([k, v]) => ({ stat: k.split('|')[0], side: k.split('|')[1], r: rate(v) }))
       .filter((l) => l.r.n >= 10 && l.r.pct >= 50 && !weak.has(l.stat)).sort((a, b) => (b.r.h / b.r.n) - (a.r.h / a.r.n) || b.r.n - a.r.n);
-    const okf = (r) => bb.flag || !/Injury report|Small sample|Day-To-Day|Out tonight/.test(r.flags || '');
+    const okf = (r) => bb.flag || !/Injury report|Small sample|Day-To-Day|Out tonight|Role change/.test(r.flags || '');
     let live = rowsOf().filter((r) => !started(r.tip) && okf(r));
     if (!live.length) { live = rowsOf().filter(okf); if (live.length) box.appendChild(mk('p', 'pp-pnote', 'All of today\'s games have started, so this shows the full board from today\'s games. Tomorrow it shows only upcoming games.')); }
     if (!lines.length) { box.appendChild(mk('p', 'pp-msg', 'No stat line has 10 graded picks at 50% or better yet.')); return; }
