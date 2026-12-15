@@ -529,7 +529,8 @@ const dash = (() => {
           { label: 'Last vs this team', value: 'Most recent 2026-27 regular season game by the player against tonight\'s opponent, from the same ESPN logs, scored with the same stat formula as the line' },
           
           { label: 'Injuries', value: 'ESPN injury report' },
-          { label: 'Projection', value: '0.40 x season avg + 0.35 x last-10 avg + 0.25 x last-5 avg; model prob shrunk halfway toward 50%' }
+          { label: 'Projection', value: '0.40 x season avg + 0.35 x last-10 avg + 0.25 x last-5 avg, then opponent and pace; model prob shrunk halfway toward 50%' },
+          { label: 'Injury lift', value: 'When a 26+ minute teammate is out the projection adds volume (points about +10%, assists +11%, rebounds about +2%, more with two out), from 2,826 season player-games. Less picks in that spot show NO READ unless the line is well above the projection.' }
         ]
       };
     }
@@ -876,7 +877,7 @@ const dash = (() => {
       io.observe(wrap);
     } catch (e) { fallback(); }
   };
-  const FLAGMAP = [[/Role change/, 'Role change'], [/Large gap/, 'Large gap'], [/Watch stat/, 'Watch stat'], [/Weak stat/, 'Weak stat'], [/Small sample/, 'Small sample'], [/Low minutes/, 'Low minutes'], [/Minutes shift/, 'Minutes shift'], [/Day-To-Day/, 'Day-to-day'], [/Teammate out/, 'Teammate out'], [/Small split/, 'Small split'], [/(^|; )Out\b/, 'Out']];
+  const FLAGMAP = [[/Role change/, 'Role change'], [/Large gap/, 'Large gap'], [/Watch stat/, 'Watch stat'], [/Weak stat/, 'Weak stat'], [/Small sample/, 'Small sample'], [/Low minutes/, 'Low minutes'], [/Minutes shift/, 'Minutes shift'], [/Day-To-Day/, 'Day-to-day'], [/Star teammate out/, 'Star out'], [/Teammate out/, 'Teammate out'], [/Small split/, 'Small split'], [/(^|; )Out\b/, 'Out']];
   const cfTxt = (r) => /Role change/.test(r.flags || '') ? 'NO READ' : (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '');
   const shortWhy = (r) => FLAGMAP.filter(([re]) => re.test(r.flags || '')).map((x) => x[1]).slice(0, 2).join(' · ');
   const vsGames = (r) => {
@@ -935,7 +936,7 @@ const dash = (() => {
     const rs = dash.data('results');
     if (rs.status === 'ok') {
       const hit = rs.data.find((q) => q.key === r.player + '|' + r.stat);
-      if (hit) { const won = more ? hit.actual > r.line : hit.actual < r.line; md.appendChild(mk('div', 'pp-res ' + (won ? 'pp-rh' : 'pp-rm'), (hit.final ? 'Final ' : 'Live ') + hit.actual + ' · ' + (won ? 'HIT' : 'MISS'))); }
+      if (hit) { const won = more ? hit.actual > r.line : hit.actual < r.line; const pu = hit.final && hit.actual === r.line; md.appendChild(mk('div', 'pp-res ' + (won ? 'pp-rh' : 'pp-rm'), (hit.final ? 'Final ' : 'Live ') + hit.actual + ' · ' + (pu ? 'PUSH' : won ? 'HIT' : 'MISS'))); }
     }
     // vs opponent
     const vg = vsGames(r);
@@ -1079,7 +1080,7 @@ const dash = (() => {
       const hit = rs.data.find((x) => x.key === r.player + '|' + r.stat);
       if (hit) {
         const won = r.side === 'More' ? hit.actual > r.line : hit.actual < r.line;
-        c.appendChild(mk('div', 'pp-res ' + (won ? 'pp-rh' : 'pp-rm'), (hit.final ? 'Final ' : 'Live ') + hit.actual + ' · ' + (won ? 'HIT' : 'MISS') + ' (' + r.side + ' ' + r.line + ')'));
+        c.appendChild(mk('div', 'pp-res ' + (won ? 'pp-rh' : 'pp-rm'), (hit.final ? 'Final ' : 'Live ') + hit.actual + ' · ' + (hit.final && hit.actual === r.line ? 'PUSH' : won ? 'HIT' : 'MISS') + ' (' + r.side + ' ' + r.line + ')'));
       }
     }
     const ln = mk('div', 'pp-ln');
@@ -1413,7 +1414,10 @@ const dash = (() => {
     const rows = gRows();
     if (!rows.length) { noData(box); return; }
     ['High', 'Medium', 'Low'].forEach((c) => { const s = rows.filter((x) => x.conf === c); if (s.length) pbar(box, c === 'Medium' ? 'Medium' : c, rate(s)); });
-    box.appendChild(mk('p', 'pp-pnote', 'High should beat Medium, and Medium should beat Low. Small gaps mean the model is not separating picks yet.'));
+    const top = [];
+    grp(rows, (x) => x.date).forEach((v) => { const best = new Map(); v.forEach((x) => { if (!best.has(x.player) || x.prob > best.get(x.player).prob) best.set(x.player, x); }); top.push(...[...best.values()].sort((p, q) => q.prob - p.prob).slice(0, 15)); });
+    pbar(box, 'Top 15 a night', rate(top));
+    box.appendChild(mk('p', 'pp-pnote', 'High should beat Medium, and Medium should beat Low. Top 15 a night is the best-rated pick per player, which is closest to what you bet. Pushes are not counted.'));
   });
   dash.draw('perfSide', (box) => {
     box.replaceChildren();

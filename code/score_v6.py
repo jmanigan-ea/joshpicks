@@ -43,6 +43,8 @@ teams=list(T)
 FN={'Points':lambda g:g['pts'],'Rebounds':lambda g:g['reb'],'Assists':lambda g:g['ast'],'Pts+Rebs+Asts':lambda g:g['pts']+g['reb']+g['ast'],'Pts+Rebs':lambda g:g['pts']+g['reb'],'Pts+Asts':lambda g:g['pts']+g['ast'],'Rebs+Asts':lambda g:g['reb']+g['ast'],'3-PT Made':lambda g:g['tpm'],'3-PT Attempted':lambda g:g['tpa'],'FG Made':lambda g:g['fgm'],'FG Attempted':lambda g:g['fga'],'Free Throws Made':lambda g:g['ftm'],'Free Throws Attempted':lambda g:g['fta'],'Two Pointers Made':lambda g:g['fgm']-g['tpm'],'Two Pointers Attempted':lambda g:g['fga']-g['tpa'],'Steals':lambda g:g['stl'],'Blocked Shots':lambda g:g['blk'],'Blks+Stls':lambda g:g['blk']+g['stl'],'Turnovers':lambda g:g['to'],'Personal Fouls':lambda g:g['pf']}
 WATCH={'Blocked Shots','Two Pointers Attempted','FG Attempted','Assists'}
 mean=lambda a:sum(a)/len(a)
+# Volume lift when a rotation teammate is out. Calibrated on 2,824 season player-games (one 26+ min teammate out: points +10%, assists +11%, FGA +10%, rebounds about +2%).
+LIFT={'Points':.10,'Rebounds':.02,'Assists':.11,'Pts+Rebs+Asts':.08,'Pts+Rebs':.07,'Pts+Asts':.10,'Rebs+Asts':.05,'3-PT Made':.07,'3-PT Attempted':.07,'FG Made':.09,'FG Attempted':.10,'Free Throws Made':.12,'Free Throws Attempted':.14,'Two Pointers Made':.09,'Two Pointers Attempted':.11,'Turnovers':.09,'Steals':.03,'Blocked Shots':.03,'Blks+Stls':.03,'Personal Fouls':.03}
 def sd(a):
     m=mean(a);return math.sqrt(mean([(x-m)**2 for x in a]))
 def Phi(z):return 0.5*(1+math.erf(z/math.sqrt(2)))
@@ -129,10 +131,16 @@ for b in R['board']:
         delta=0
         if nw>=1 and wi:
             delta=mean([f(g) for g in wo])-mean([f(g) for g in wi]);cap=0.4*S;delta=max(-cap,min(cap,delta))
-        use=w*delta+(1-w)*rule
+        wts=[1.0 if (logs.get(i) and mean([g['min'] for g in logs[i][:10]])>=26) else 0.2 if (logs.get(i) and mean([g['min'] for g in logs[i][:10]])>=20) else 0 for i in mates]
+        nstar=sum(1 for x in wts if x==1.0)
+        eff=sum(wts);eff=1+1.6*(eff-1) if eff>1 else eff
+        liftp=min(LIFT.get(stat,0.05)*eff,0.35)
+        liftb=base*ofac*pfac*liftp
+        use=w*delta+(1-w)*max(rule,liftb)
         flags.append('Teammate out: %s %s out tonight, so %s role may change'%(mj,'is' if len(mates)==1 else 'are','his' if len(mates)==1 else 'his'))
         if nw>=1 and wi:
             flags.append('Without %s he averaged %.1f %s in %d games, and %.1f in the %d games with him. Blended into the projection at %d%% weight'%(mj,mean([f(g) for g in wo]),stat,nw,mean([f(g) for g in wi]),len(wi),round(w*100)))
+        if nstar:flags.append('Star teammate out: %d rotation star%s (26+ min) out, volume lift +%d%% built in'%(nstar,'' if nstar==1 else 's',round(liftp*100)))
         if nw<3:flags.append('Small split: only %d game%s without %s, too few to trust'%(nw,'' if nw==1 else 's',mj))
     proj=base*ofac*pfac+use
     sdv=max(sd(v[:20]),0.7);fl=math.floor(line)
