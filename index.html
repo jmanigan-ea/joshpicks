@@ -1012,7 +1012,7 @@ const dash = (() => {
       lab.appendChild(mk('span', '', 'Tough'));
       lab.appendChild(mk('span', '', 'Easy'));
       ms.appendChild(lab);
-      ms.appendChild(mk('div', 'pp-md-n', r.opp + ' allow the ' + ord(rk) + ' most ' + r.stat + ' of 30 teams. The marker shows how easy that is for a ' + r.side + ' pick.'));
+      ms.appendChild(mk('div', 'pp-md-n', (rk <= 15 ? r.opp + ' allow more ' + r.stat + ' than ' + (30 - rk) + ' of 30 teams (' + ord(rk) + ' most). That makes More easier and Less harder.' : r.opp + ' allow fewer ' + r.stat + ' than ' + (rk - 1) + ' of 30 teams (' + ord(31 - rk) + ' fewest). That makes Less easier and More harder.') + ' The marker shows how easy it is for a ' + r.side + ' pick.'));
     }
     const chips = mk('div', 'pp-chips');
     if (r.minutes) chips.appendChild(mk('span', 'pp-chip', r.minutes + ' min'));
