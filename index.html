@@ -1012,7 +1012,12 @@ const dash = (() => {
       lab.appendChild(mk('span', '', 'Tough'));
       lab.appendChild(mk('span', '', 'Easy'));
       ms.appendChild(lab);
-      ms.appendChild(mk('div', 'pp-md-n', (rk <= 15 ? r.opp + ' allow more ' + r.stat + ' than ' + (30 - rk) + ' of 30 teams (' + ord(rk) + ' most). That makes More easier and Less harder.' : r.opp + ' allow fewer ' + r.stat + ' than ' + (rk - 1) + ' of 30 teams (' + ord(31 - rk) + ' fewest). That makes Less easier and More harder.') + ' The marker shows how easy it is for a ' + r.side + ' pick.'));
+      const many = rk <= 15, cnt = many ? 30 - rk : rk - 1, ordv = many ? ord(rk) + ' most' : ord(31 - rk) + ' fewest';
+      let phr;
+      if (r.stat === 'Personal Fouls') phr = r.opp + ' get fouled ' + (many ? 'more' : 'less') + ' than ' + cnt + ' of 30 teams (' + ordv + ')';
+      else if (r.stat === 'Turnovers') phr = r.opp + ' force ' + (many ? 'more' : 'fewer') + ' turnovers than ' + cnt + ' of 30 teams (' + ordv + ')';
+      else phr = r.opp + ' allow ' + (many ? 'more ' : 'fewer ') + r.stat + ' than ' + cnt + ' of 30 teams (' + ordv + ')';
+      ms.appendChild(mk('div', 'pp-md-n', phr + '. That makes ' + (many ? 'More easier and Less harder.' : 'Less easier and More harder.') + ' The marker shows how easy it is for a ' + r.side + ' pick.'));
     }
     const chips = mk('div', 'pp-chips');
     if (r.minutes) chips.appendChild(mk('span', 'pp-chip', r.minutes + ' min'));
