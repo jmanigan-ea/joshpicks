@@ -32,6 +32,7 @@ for eid,dt,teams,rows in R['g']:
         logs[r[0]].append(g)
         name2id.setdefault(nm(r[1]),r[0]);id2team.setdefault(r[0],t)
 for k in logs:logs[k].sort(key=lambda g:g['date'],reverse=True)
+for t in tgames:tgames[t].sort(key=lambda x:x[0])
 def poss(a,b):return a['fga']-a['oreb']+a['to']+0.44*a['fta']
 T={}
 for t,gs in tgames.items():
@@ -133,6 +134,10 @@ for b in R['board']:
             delta=mean([f(g) for g in wo])-mean([f(g) for g in wi]);cap=0.4*S;delta=max(-cap,min(cap,delta))
         wts=[1.0 if (logs.get(i) and mean([g['min'] for g in logs[i][:10]])>=26) else 0.2 if (logs.get(i) and mean([g['min'] for g in logs[i][:10]])>=20) else 0 for i in mates]
         nstar=sum(1 for x in wts if x==1.0)
+        # a teammate who already missed most of the last 10 games is mostly in the averages already: scale the lift 50% to 100% by how recently he left
+        last10=tgames[team][-10:]
+        pres=[(sum(1 for tg_ in last10 if i in tg_[1])/len(last10) if last10 else 1) for i in mates]
+        wts=[x*(0.5+0.5*p) for x,p in zip(wts,pres)]
         eff=sum(wts);eff=1+1.6*(eff-1) if eff>1 else eff
         liftp=min(LIFT.get(stat,0.05)*eff,0.35)
         liftb=base*ofac*pfac*liftp
