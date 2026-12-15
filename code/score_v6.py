@@ -175,7 +175,8 @@ for b in R['board']:
         tg={t[0]:t[1] for t in tgames[team]}
         wo=[g for g in games if g['team']==team and g['date'] in tg and all(i not in tg[g['date']] for i in mates)]
         wi=[g for g in games if g['team']==team and g['date'] in tg and all(i in tg[g['date']] for i in mates)]
-        for lbl,gg in(('Without '+mj,wo),('With them',wi)):
+        if not wo:role+=' No games this season with all of %s out together; see the split by player below.'%mj
+        for lbl,gg in((('Without '+mj,wo),('With them',wi)) if wo else ()):
             if gg:
                 ss=[g for g in gg if g['st']];role+=' %s: started %d of %d games, %d min, averaging %.1f %s%s.'%(lbl,len(ss),len(gg),round(mean([g['min'] for g in gg])),mean([f(g) for g in gg]),stat,'' if not ss else ' (%.1f in the starts)'%mean([f(g) for g in ss]))
     # key-teammate split: one entry per star teammate (26+ min) who is out tonight
