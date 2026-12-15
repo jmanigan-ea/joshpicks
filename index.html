@@ -1043,7 +1043,7 @@ const dash = (() => {
       md.appendChild(ws);
     }
     // key teammate with/without split
-    (Array.isArray(r.keysplit) ? r.keysplit : []).forEach((k) => {
+    (() => { try { const v = typeof r.keysplit === 'string' ? JSON.parse(r.keysplit) : r.keysplit; return Array.isArray(v) ? v : []; } catch (e) { return []; } })().forEach((k) => {
       const nm = k[0], nWo = k[1], avWo = k[2], mWo = k[4], nWi = k[5], avWi = k[6], mWi = k[7], vals = k[8] || [];
       const ks = mk('div', 'pp-sec');
       ks.appendChild(mk('div', 'pp-sec-h', 'With and without ' + nm));
