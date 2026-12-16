@@ -462,7 +462,7 @@
 // Standalone runtime: stands in for the claude.ai artifact "dash" API so the same page code runs on any static host.
 const dash = (() => {
   const loaders = {}, calcs = {}, draws = {}, cache = {};
-  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json', favlog: 'data/favlog.json' };
+  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json', demons: 'data/demons.json', favlog: 'data/favlog.json' };
   const run = (n) => { const f = draws[n]; if (!f) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { f(el); } catch (e) { console.error('draw ' + n, e); } }); };
   const api = {
     loader(n, o) { loaders[n] = o; },
@@ -626,7 +626,7 @@ const dash = (() => {
         o.model = o.prob;
         o.game = [o.team, o.opp].sort().join(' / ');
         o.id = o.player + '|' + o.stat + '|' + o.line;
-        o.pulled = answer.pulled;
+        o.pulled = answer.pulled; o.tier = 'G';
         if (o.vs_val === null || o.vs_val === undefined) { o.vs_text = 'No game yet'; o.vs_hit = ''; }
         else {
           const res = o.vs_val > o.line ? 'Over' : o.vs_val < o.line ? 'Under' : 'Push';
@@ -640,6 +640,34 @@ const dash = (() => {
         { label: 'Lines', value: 'PrizePicks goblin lines, pulled ' + answer.pulled },
         { label: 'Model', value: 'Same model as the main board, always More; model percent is shrunk halfway toward 50%' },
         { label: 'PrizePicks percent', value: 'PrizePicks published probability for More at that goblin line. Goblin payouts are not published, so this is a value gap, not a true edge.' }
+      ] };
+    }
+  });
+
+  dash.loader('demons', {
+    description: 'Turns the demon file into one object per demon pick, with the same detail fields as the main board plus PrizePicks percent and the gap.',
+    fn: ({ answer }) => {
+      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit','pp','gap','std_line','dates'];
+      const rows = answer.rows.map((r) => {
+        const o = {};
+        cols.forEach((c, i) => { o[c] = r[i]; });
+        o.model = o.prob;
+        o.game = [o.team, o.opp].sort().join(' / ');
+        o.id = o.player + '|' + o.stat + '|' + o.line;
+        o.pulled = answer.pulled; o.tier = 'D';
+        if (o.vs_val === null || o.vs_val === undefined) { o.vs_text = 'No game yet'; o.vs_hit = ''; }
+        else {
+          const res = o.vs_val > o.line ? 'Over' : o.vs_val < o.line ? 'Under' : 'Push';
+          o.vs_hit = res === 'Push' ? '' : res === 'Over' ? 'yes' : 'no';
+          const p = o.vs_date.split('-');
+          o.vs_text = o.vs_val + ' ' + res + (o.vs_hit === 'yes' ? ' ✓' : o.vs_hit === 'no' ? ' ✗' : '') + ' · ' + MON[Number(p[0]) - 1] + ' ' + Number(p[1]) + (o.vs_n > 1 ? ' (' + o.vs_n + ' games)' : '');
+        }
+        return o;
+      });
+      return { columns: cols.concat(['model','game','id','pulled','vs_text','vs_hit']), rows: rows, meta: [
+        { label: 'Lines', value: 'PrizePicks demon lines, pulled ' + answer.pulled },
+        { label: 'Model', value: 'Same model as the main board, always More; model percent is shrunk halfway toward 50%' },
+        { label: 'PrizePicks percent', value: 'PrizePicks published probability for More at that demon line. Demon payouts are not published, so this is a value gap, not a true edge.' }
       ] };
     }
   });
@@ -978,15 +1006,24 @@ const dash = (() => {
     pk.appendChild(mk('span', 'pp-pk-s ' + (more ? 'pp-up' : 'pp-dn'), (more ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat));
     pk.appendChild(mk('span', 'pp-ar-c pp-c-' + r.conf, cfTxt(r)));
     md.appendChild(pk);
-    if (r.pp !== null && r.pp !== undefined) md.appendChild(mk('div', 'pp-md-n', 'Goblin line. Model ' + r.model + '% vs PrizePicks ' + r.pp + '% (gap ' + (r.gap > 0 ? '+' : '') + r.gap + ')' + (r.std_line !== null && r.std_line !== undefined ? ' · standard line ' + r.std_line : '')));
-    if (r.pp !== null && r.pp !== undefined) {
-      const gd2 = dash.data('goblins');
-      const sib = gd2.status === 'ok' ? gd2.data.filter((x) => x.player === r.player && x.stat === r.stat).sort((p, q) => p.line - q.line) : [];
+    if (r.pp !== null && r.pp !== undefined) md.appendChild(mk('div', 'pp-md-n', ((r.tier === 'D' ? 'Demon' : 'Goblin') + ' line. Model ') + r.model + '% vs PrizePicks ' + r.pp + '% (gap ' + (r.gap > 0 ? '+' : '') + r.gap + ')' + (r.std_line !== null && r.std_line !== undefined ? ' · standard line ' + r.std_line : '')));
+    {
+      const pool = [];
+      ['goblins', 'demons', 'props'].forEach((nm) => {
+        const dd = dash.data(nm);
+        if (dd.status === 'ok') dd.data.forEach((x) => { if (x.player === r.player && x.stat === r.stat) pool.push(x); });
+      });
+      const curT = r.tier || 'S';
+      const seenK = {};
+      const sib = pool.filter((x) => { const k = (x.tier || 'S') + x.line; if (seenK[k]) return false; seenK[k] = 1; return true; }).sort((p, q) => p.line - q.line);
       if (sib.length > 1) {
-        md.appendChild(mk('div', 'pp-md-n', 'Other goblin lines for ' + r.player + ' ' + r.stat + '. Tap one to see his past games against that line.'));
+        md.appendChild(mk('div', 'pp-md-n', 'All lines for ' + r.player + ' ' + r.stat + '. Goblin is lower, Demon is higher. Tap one to see his past games against that line.'));
         const lr = mk('div', 'pp-pills');
         sib.forEach((x) => {
-          const bt2 = mk('button', 'pp-pill' + (x.line === r.line ? ' pp-on' : ''), 'Over ' + x.line + ' · ' + (x.hit10 === null || x.hit10 === undefined ? '-' : Math.round(x.hit10 / 10)) + '/10');
+          const t = x.tier || 'S';
+          const nm2 = t === 'G' ? 'Goblin ' : t === 'D' ? 'Demon ' : 'Standard ';
+          const h10 = x.hit10 === null || x.hit10 === undefined ? '-' : Math.round(x.hit10 / 10);
+          const bt2 = mk('button', 'pp-pill' + (t === curT && x.line === r.line ? ' pp-on' : ''), nm2 + (x.side === 'Less' ? 'Under ' : 'Over ') + x.line + ' · ' + h10 + '/10');
           bt2.type = 'button';
           bt2.onclick = () => { close(); openPick(x, rank, host, anchor); };
           lr.appendChild(bt2);
