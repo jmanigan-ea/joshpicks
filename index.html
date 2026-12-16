@@ -1246,9 +1246,9 @@ const dash = (() => {
         pr2.appendChild(bt);
       });
       box.appendChild(pr2);
-      const mr = all.filter((r) => !st.muf || vd(easeOf(r)) === st.muf).sort((a, b) => (easeOf(b) - easeOf(a)) || (nv(b.prob) - nv(a.prob)) || (R[b.conf] - R[a.conf]));
+      const mr = all.filter((r) => !st.muf || vd(easeOf(r)) === st.muf).sort((a, b) => (R[b.conf] - R[a.conf]) || (easeOf(b) - easeOf(a)) || (nv(b.prob) - nv(a.prob)));
       if (!mr.length) { box.appendChild(mk('p', 'pp-msg', 'No picks match this filter.')); return; }
-      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, mr.length) + ' of ' + mr.length + ' picks · easiest matchup for the pick first, then highest model % · tap a card'));
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, mr.length) + ' of ' + mr.length + ' picks · High, then Medium, then Low, easiest matchup first within each · tap a card'));
       mr.slice(0, st.shown).forEach((r, i) => {
         const c = buildCard(r, i + 1);
         const e = easeOf(r), k = Number(r.opp_rank), v = vd(e);
