@@ -1321,9 +1321,9 @@ const dash = (() => {
       });
       box.appendChild(pr3);
       const sc = (r) => 0.5 * r.model + 0.5 * (r.hit10 === null || r.hit10 === undefined ? r.model : r.hit10);
-      const gr = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? r.games >= 10 : r.gap > 0)).sort(safe ? (a, b) => (sc(b) - sc(a)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
+      const gr = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? r.games >= 10 : (r.gap > 0 && r.games >= 10 && r.hit10 >= 70))).sort(safe ? (a, b) => (sc(b) - sc(a)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
       if (!gr.length) { box.appendChild(mk('p', 'pp-msg', 'No goblin picks match this filter.')); return; }
-      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (safe ? ' goblins · most likely to clear first (model percent and last-10 clears, 10+ games played), even when PrizePicks prices them higher' : ' goblins where the model is above PrizePicks · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (safe ? ' goblins · most likely to clear first (model percent and last-10 clears, 10+ games played), even when PrizePicks prices them higher' : ' goblins where the model is above PrizePicks and he cleared the line in 7+ of his last 10 · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
       gr.slice(0, st.shown).forEach((r, i) => {
         const c = mk('div', 'pp-card pp-r-' + r.conf);
         const h = mk('div', 'pp-ch');
