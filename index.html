@@ -1367,7 +1367,7 @@ const dash = (() => {
       const lowest = {};
       gd.data.forEach((r) => { const k = r.player + '|' + r.stat; if (lowest[k] === undefined || r.line < lowest[k]) lowest[k] = r.line; });
       const pr3 = mk('div', 'pp-pills');
-      [['hit', 'Highest hit rate'], ['higher', 'Higher lines'], ['ticket', '6-pick ticket'], ['value', 'Best value']].forEach(([k, label]) => {
+      [['hit', 'Highest hit rate'], ['higher', 'Higher lines'], ['ticket', 'Top 20'], ['value', 'Best value']].forEach(([k, label]) => {
         const bt = mk('button', 'pp-pill' + ((st.gm || 'hit') === k ? ' pp-on' : ''), label);
         bt.type = 'button';
         bt.onclick = () => { st.gm = k; st.shown = 50; dash.draw('pickGrid'); };
@@ -1383,14 +1383,12 @@ const dash = (() => {
         const stepsOf = (r) => gd.data.filter((x) => x.player === r.player && x.stat === r.stat && x.line < r.line).length;
         const cand = gr.slice().sort((a, b) => (stepsOf(b) - stepsOf(a)) || (h(b.hit_season) - h(a.hit_season)) || (b.model - a.model));
         const usedP = {}, gameN = {}, pickd = [];
-        cand.forEach((r) => { if (pickd.length >= 12 || usedP[r.player] || (gameN[r.game] || 0) >= 2) return; usedP[r.player] = 1; gameN[r.game] = (gameN[r.game] || 0) + 1; pickd.push(r); });
+        cand.forEach((r) => { if (pickd.length >= 20 || usedP[r.player]) return; usedP[r.player] = 1; gameN[r.game] = (gameN[r.game] || 0) + 1; pickd.push(r); });
         gr = pickd;
       }
       if (!gr.length) { box.appendChild(mk('p', 'pp-msg', 'No goblin picks match this filter.')); return; }
-      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (tk ? ' picks · top 6 are the ticket, the next 6 are backups. Each one covered 10 of his last 10 and 60%+ of the season, is above his lowest goblin line, and is a different player (max 2 per game). Ranked by how far above the lowest goblin line, then season rate' : hi ? ' goblins above the lowest goblin line with 9 or 10 of his last 10 covered · one card per player and stat, his highest such line, ranked by last 10, then season. Tap the card to switch lines' : safe ? ' goblins · one card per player and stat: the highest line that still has his best last-10 hit rate, ranked by last 10, then season, then last 5 (10+ games played). Tap the card to switch lines' : ' goblins where the model is above PrizePicks and he cleared the line in 7+ of his last 10 · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (tk ? ' picks · 10 of his last 10 covered, 60%+ of the season, above his lowest goblin line, one pick per player. Ranked by season rate. Tap a card to switch lines' : hi ? ' goblins above the lowest goblin line with 9 or 10 of his last 10 covered · one card per player and stat, his highest such line, ranked by last 10, then season. Tap the card to switch lines' : safe ? ' goblins · one card per player and stat: the highest line that still has his best last-10 hit rate, ranked by last 10, then season, then last 5 (10+ games played). Tap the card to switch lines' : ' goblins where the model is above PrizePicks and he cleared the line in 7+ of his last 10 · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
       gr.slice(0, st.shown).forEach((r, i) => {
-        if (tk && i === 0) box.appendChild(mk('div', 'pp-md-n', 'Your 6-pick ticket'));
-        if (tk && i === 6) box.appendChild(mk('div', 'pp-md-n', 'Backups, in order'));
         const c = mk('div', 'pp-card pp-r-' + r.conf);
         const h = mk('div', 'pp-ch');
         h.appendChild(mk('span', 'pp-rk', '#' + (i + 1)));
