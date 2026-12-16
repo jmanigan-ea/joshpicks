@@ -1311,19 +1311,19 @@ const dash = (() => {
       const gd = dash.data('goblins');
       if (gd.status !== 'ok') { box.appendChild(mk('p', 'pp-msg', 'Goblin lines are loading.')); return; }
       const q = st.q.trim().toLowerCase();
-      const safe = st.gm === 'safe';
+      const safe = (st.gm || 'hit') === 'hit';
       const pr3 = mk('div', 'pp-pills');
-      [['value', 'Best value'], ['safe', 'Safest']].forEach(([k, label]) => {
-        const bt = mk('button', 'pp-pill' + ((st.gm || 'value') === k ? ' pp-on' : ''), label);
+      [['hit', 'Highest hit rate'], ['value', 'Best value']].forEach(([k, label]) => {
+        const bt = mk('button', 'pp-pill' + ((st.gm || 'hit') === k ? ' pp-on' : ''), label);
         bt.type = 'button';
         bt.onclick = () => { st.gm = k; st.shown = 50; dash.draw('pickGrid'); };
         pr3.appendChild(bt);
       });
       box.appendChild(pr3);
-      const sc = (r) => 0.5 * r.model + 0.5 * (r.hit10 === null || r.hit10 === undefined ? r.model : r.hit10);
-      const gr = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? r.games >= 10 : (r.gap > 0 && r.games >= 10 && r.hit10 >= 70))).sort(safe ? (a, b) => (sc(b) - sc(a)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
+      const h = (x) => (x === null || x === undefined ? -1 : x);
+      const gr = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? r.games >= 10 : (r.gap > 0 && r.games >= 10 && r.hit10 >= 70))).sort(safe ? (a, b) => (h(b.hit10) - h(a.hit10)) || (h(b.hit_season) - h(a.hit_season)) || (h(b.hit5) - h(a.hit5)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
       if (!gr.length) { box.appendChild(mk('p', 'pp-msg', 'No goblin picks match this filter.')); return; }
-      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (safe ? ' goblins · most likely to clear first (model percent and last-10 clears, 10+ games played), even when PrizePicks prices them higher' : ' goblins where the model is above PrizePicks and he cleared the line in 7+ of his last 10 · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (safe ? ' goblins · highest hit rate first: last 10 games, then season, then last 5 (10+ games played)' : ' goblins where the model is above PrizePicks and he cleared the line in 7+ of his last 10 · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
       gr.slice(0, st.shown).forEach((r, i) => {
         const c = mk('div', 'pp-card pp-r-' + r.conf);
         const h = mk('div', 'pp-ch');
@@ -1338,7 +1338,7 @@ const dash = (() => {
         c.appendChild(mk('div', 'pp-cov', 'Model ' + r.model + '% · PrizePicks ' + r.pp + '% · projection ' + r.proj + (r.std_line === null ? '' : ' · standard line ' + r.std_line)));
         const l10 = r.last10 ? String(r.last10).split(',').map(Number).filter((x) => !isNaN(x)).slice(0, 10) : [];
         const hc = l10.filter((x) => x > r.line).length;
-        c.appendChild(mk('div', 'pp-cov' + (l10.length && hc / l10.length >= 0.8 ? ' pp-hot' : ''), (l10.length ? 'Cleared ' + r.line + ' in ' + hc + ' of last ' + l10.length : 'No recent games') + (r.hit_season === null || r.hit_season === undefined ? '' : ' · ' + r.hit_season + '% of the season')));
+        c.appendChild(mk('div', 'pp-cov' + (l10.length && hc / l10.length >= 0.8 ? ' pp-hot' : ''), (l10.length ? 'Cleared ' + r.line + ' in ' + hc + ' of last ' + l10.length : 'No recent games') + (r.hit_season === null || r.hit_season === undefined ? '' : ' · ' + r.hit_season + '% of ' + r.games + ' games this season')));
         const sw = shortWhy(r); if (sw) c.appendChild(mk('div', 'pp-sw', sw));
         c.addEventListener('click', () => openPick(r, i + 1, c.parentNode, c));
         box.appendChild(c);
