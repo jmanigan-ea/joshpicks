@@ -151,6 +151,32 @@ for b in R['board']:
             flags.append('Without %s he averaged %.1f %s in %d games, and %.1f in the %d games with him. Blended into the projection at %d%% weight'%(mj,mean([f(g) for g in wo]),stat,nw,mean([f(g) for g in wi]),len(wi),round(w*100)))
         if nstar:flags.append('Star teammate out: %d rotation star%s (26+ min) out, volume lift +%d%% built in'%(nstar,'' if nstar==1 else 's',round(liftp*100)))
         if nw<3:flags.append('Small split: only %d game%s without %s, too few to trust'%(nw,'' if nw==1 else 's',mj))
+    # v9: returning key teammate. Averages built while he was out overstate the role once he is back.
+    outs_t={i for i in outsBy.get(team,[])};base0=base
+    tgl=tgames[team];tgd={t[0]:t[1] for t in tgl}
+    for r_id in {x for tg_ in tgl for x in tg_[1]}:
+        if r_id==pid or r_id in outs_t or r_id not in logs or id2team.get(r_id)!=team:continue
+        _ri=inj.get(nm(idname.get(r_id,'')))
+        if _ri:continue  # listed out or day-to-day: not a confirmed return
+        if not any(r_id in t_[1] for t_ in tgl[-2:]):continue  # must have played in one of the last 2 games
+        rg=[g for g in logs[r_id] if g['min']>=15]
+        if len(rg)<2 or mean([g['min'] for g in rg])<24:continue
+        if r_id not in {j for tg_ in tgl[-3:] for j in tg_[1]} and False:continue
+        # must be on tonight's team and have been absent for a good part of the season
+        miss=sum(1 for t_ in tgl if r_id not in t_[1]);l10m=sum(1 for t_ in tgl[-10:] if r_id not in t_[1])
+        if miss<0.3*len(tgl) or l10m<3:continue
+        wi_r=[g for g in games if g['date'] in tgd and r_id in tgd[g['date']]]
+        wo_r=[g for g in games if g['date'] in tgd and r_id not in tgd[g['date']]]
+        if len(wo_r)<3:continue
+        nR=len(wi_r);rv=mean([f(g) for g in logs[r_id] if g['min']>=15])
+        drop=rv*0.5*(ms/(SM_ if (SM_:=240) else 240))*0.67
+        est=base-drop
+        if nR:
+            wt=min(nR,5)/5*0.5;est=wt*mean([f(g) for g in wi_r])+(1-wt)*est
+        est=min(est,base);est=max(est,base0*0.88)
+        if est<base:
+            flags.append('Returning: %s is back after missing %d of the last %d team games. Only %d of his %d games were with him, so the projection is cut from %.1f to %.1f for his return'%(idname.get(r_id,'?'),l10m,min(10,len(tgl)),nR,len(games),base,est))
+            base=est
     proj=base*ofac*pfac+use
     if stat in ('Fantasy Score','FG Attempted'):proj=line+(proj-line)*0.75  # v8: these ran high on Dec 15
     sdv=max(sd(v[:20]),0.7);fl=math.floor(line)

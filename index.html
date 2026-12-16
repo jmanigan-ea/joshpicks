@@ -883,7 +883,7 @@ const dash = (() => {
       io.observe(wrap);
     } catch (e) { fallback(); }
   };
-  const FLAGMAP = [[/Role change/, 'Role change'], [/Large gap/, 'Large gap'], [/Watch stat/, 'Watch stat'], [/Weak stat/, 'Weak stat'], [/Small sample/, 'Small sample'], [/Low minutes/, 'Low minutes'], [/Minutes shift/, 'Minutes shift'], [/Day-To-Day/, 'Day-to-day'], [/Star teammate out/, 'Star out'], [/Teammate out/, 'Teammate out'], [/Small split/, 'Small split'], [/(^|; )Out\b/, 'Out']];
+  const FLAGMAP = [[/Role change/, 'Role change'], [/Large gap/, 'Large gap'], [/Watch stat/, 'Watch stat'], [/Weak stat/, 'Weak stat'], [/Small sample/, 'Small sample'], [/Low minutes/, 'Low minutes'], [/Minutes shift/, 'Minutes shift'], [/Day-To-Day/, 'Day-to-day'], [/Returning:/, 'Returning'], [/Star teammate out/, 'Star out'], [/Teammate out/, 'Teammate out'], [/Small split/, 'Small split'], [/(^|; )Out\b/, 'Out']];
   const cfTxt = (r) => /Role change/.test(r.flags || '') ? 'NO READ' : (r.conf === 'Medium' ? 'MED' : r.conf.toUpperCase()) + (r.prob !== null && r.prob !== undefined ? ' ' + r.prob + '%' : '');
   const shortWhy = (r) => FLAGMAP.filter(([re]) => re.test(r.flags || '')).map((x) => x[1]).slice(0, 2).join(' · ');
   const vsGames = (r) => {
