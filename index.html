@@ -736,7 +736,7 @@ const dash = (() => {
     const cp = document.getElementById('pp-conf-pills'); if (cp) cp.hidden = f;
     ['tabs', 'statPills', 'confPills', 'gameRow', 'gameSheet', 'pickGrid', 'favGrid', 'favRec'].forEach((n) => dash.draw(n));
   };
-  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['vs', 'Vs opp'], ['mu', 'Matchups'], ['gob', 'Goblins 👺'], ['fav', 'Favorites']];
+  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['mu', 'Matchups'], ['gob', 'Goblins 👺'], ['fav', 'Favorites']];
   dash.draw('tabs', (box) => {
     box.replaceChildren();
     TABS.forEach(([k, label]) => {
