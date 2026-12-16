@@ -617,11 +617,26 @@ const dash = (() => {
   });
 
   dash.loader('goblins', {
-    description: 'Turns the goblin file into one object per goblin pick with the model percent, PrizePicks percent and the gap between them.',
+    description: 'Turns the goblin file into one object per goblin pick, with the same detail fields as the main board plus PrizePicks percent and the gap.',
     fn: ({ answer }) => {
-      const cols = ['player','team','opp','tip','stat','line','std_line','proj','model','pp','gap','conf','flags','hit5','hit10','hit_season','games','opp_rank','last10'];
-      const rows = answer.rows.map((r) => { const o = {}; cols.forEach((c, i) => { o[c] = r[i]; }); o.game = [o.team, o.opp].sort().join(' / '); o.id = o.player + '|' + o.stat + '|' + o.line; o.pulled = answer.pulled; return o; });
-      return { columns: cols.concat(['game','id','pulled']), rows: rows, meta: [
+      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit','pp','gap','std_line'];
+      const rows = answer.rows.map((r) => {
+        const o = {};
+        cols.forEach((c, i) => { o[c] = r[i]; });
+        o.model = o.prob;
+        o.game = [o.team, o.opp].sort().join(' / ');
+        o.id = o.player + '|' + o.stat + '|' + o.line;
+        o.pulled = answer.pulled;
+        if (o.vs_val === null || o.vs_val === undefined) { o.vs_text = 'No game yet'; o.vs_hit = ''; }
+        else {
+          const res = o.vs_val > o.line ? 'Over' : o.vs_val < o.line ? 'Under' : 'Push';
+          o.vs_hit = res === 'Push' ? '' : res === 'Over' ? 'yes' : 'no';
+          const p = o.vs_date.split('-');
+          o.vs_text = o.vs_val + ' ' + res + (o.vs_hit === 'yes' ? ' ✓' : o.vs_hit === 'no' ? ' ✗' : '') + ' · ' + MON[Number(p[0]) - 1] + ' ' + Number(p[1]) + (o.vs_n > 1 ? ' (' + o.vs_n + ' games)' : '');
+        }
+        return o;
+      });
+      return { columns: cols.concat(['model','game','id','pulled','vs_text','vs_hit']), rows: rows, meta: [
         { label: 'Lines', value: 'PrizePicks goblin lines, pulled ' + answer.pulled },
         { label: 'Model', value: 'Same model as the main board, always More; model percent is shrunk halfway toward 50%' },
         { label: 'PrizePicks percent', value: 'PrizePicks published probability for More at that goblin line. Goblin payouts are not published, so this is a value gap, not a true edge.' }
@@ -962,6 +977,7 @@ const dash = (() => {
     pk.appendChild(mk('span', 'pp-pk-s ' + (more ? 'pp-up' : 'pp-dn'), (more ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat));
     pk.appendChild(mk('span', 'pp-ar-c pp-c-' + r.conf, cfTxt(r)));
     md.appendChild(pk);
+    if (r.pp !== null && r.pp !== undefined) md.appendChild(mk('div', 'pp-md-n', 'Goblin line. Model ' + r.model + '% vs PrizePicks ' + r.pp + '% (gap +' + r.gap + ')' + (r.std_line !== null && r.std_line !== undefined ? ' · standard line ' + r.std_line : '')));
     const rs = dash.data('results');
     if (rs.status === 'ok') {
       const hit = rs.data.find((q) => q.key === r.player + '|' + r.stat);
@@ -1312,6 +1328,7 @@ const dash = (() => {
         const hc = l10.filter((x) => x > r.line).length;
         c.appendChild(mk('div', 'pp-cov' + (l10.length && hc / l10.length >= 0.8 ? ' pp-hot' : ''), l10.length ? 'Cleared ' + r.line + ' in ' + hc + ' of last ' + l10.length : 'No recent games'));
         const sw = shortWhy(r); if (sw) c.appendChild(mk('div', 'pp-sw', sw));
+        c.addEventListener('click', () => openPick(r, i + 1, c.parentNode, c));
         box.appendChild(c);
       });
       if (gr.length > st.shown) {
