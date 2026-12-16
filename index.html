@@ -383,6 +383,7 @@
   <section id="pp-favs" data-embeddable hidden>
     <h2 class="pp-h2">Favorites to win tonight</h2>
     <p class="pp-favnote">Rough lean from four things: each team's Out list (stars weighted more), season net rating per 100 possessions, home court and rest days. It is not a betting model, so treat every call as low confidence.</p>
+    <div class="pp-favnote" data-draw="favRec"></div>
     <div class="pp-favgrid" data-draw="favGrid"></div>
   </section>
 
@@ -461,7 +462,7 @@
 // Standalone runtime: stands in for the claude.ai artifact "dash" API so the same page code runs on any static host.
 const dash = (() => {
   const loaders = {}, calcs = {}, draws = {}, cache = {};
-  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json' };
+  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json', favlog: 'data/favlog.json' };
   const run = (n) => { const f = draws[n]; if (!f) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { f(el); } catch (e) { console.error('draw ' + n, e); } }); };
   const api = {
     loader(n, o) { loaders[n] = o; },
@@ -628,6 +629,15 @@ const dash = (() => {
     }
   });
 
+  dash.loader('favlog', {
+    description: 'Turns the favorites log into one object per game lean with the winner once graded.',
+    fn: ({ answer }) => {
+      const cols = ['date','home','away','fav','pf','won'];
+      const rows = answer.rows.map((r) => { const o = {}; cols.forEach((c, i) => { o[c] = r[i]; }); return o; });
+      return { columns: cols, rows: rows, meta: [{ label: 'Source', value: 'Each night the favorites lean is saved before tip, then graded against the final score.' }] };
+    }
+  });
+
   dash.loader('results', {
     description: 'Turns the box-score results file into one object per player and stat with the actual total and whether the game is final.',
     fn: ({ answer }) => {
@@ -681,7 +691,7 @@ const dash = (() => {
     const cb = document.getElementById('pp-cal'); if (cb) { cb.classList.toggle('pp-on', st.games.size > 0); cb.hidden = f; }
     const sp = document.getElementById('pp-stat-pills'); if (sp) sp.hidden = f;
     const cp = document.getElementById('pp-conf-pills'); if (cp) cp.hidden = f;
-    ['tabs', 'statPills', 'confPills', 'gameRow', 'gameSheet', 'pickGrid', 'favGrid'].forEach((n) => dash.draw(n));
+    ['tabs', 'statPills', 'confPills', 'gameRow', 'gameSheet', 'pickGrid', 'favGrid', 'favRec'].forEach((n) => dash.draw(n));
   };
   const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['vs', 'Vs opp'], ['mu', 'Matchups'], ['gob', 'Goblins 👺'], ['fav', 'Favorites']];
   dash.draw('tabs', (box) => {
@@ -1361,6 +1371,19 @@ const dash = (() => {
       });
     }
   });
+  dash.draw('favRec', (box) => {
+    box.replaceChildren();
+    const L = dash.data('favlog');
+    const rows = L.status === 'ok' ? L.data : [];
+    const g = rows.filter((r) => r.won === 0 || r.won === 1);
+    const w = g.filter((r) => r.won === 1).length;
+    const b = mk('b', '', 'Track record: ');
+    box.appendChild(b);
+    box.appendChild(document.createTextNode(g.length ? w + '-' + (g.length - w) + ' (' + Math.round(w / g.length * 100) + '%) on ' + g.length + ' graded leans' : 'no graded leans yet'));
+    const bands = [[50, 59, 'Under 60%'], [60, 69, '60 to 69%'], [70, 100, '70%+']].map(([lo, hi, lb]) => { const x = g.filter((r) => r.pf >= lo && r.pf <= hi); return x.length ? lb + ': ' + x.filter((r) => r.won === 1).length + '-' + x.filter((r) => r.won === 0).length : ''; }).filter(Boolean);
+    box.appendChild(document.createTextNode(' · ' + (rows.length - g.length) + ' pending' + (bands.length ? ' · ' + bands.join(' · ') : '') + '. Logging began Dec 16. Backtest on 257 earlier games (net rating, home court and rest only, no Out lists): 61% right, vs 64% for just picking the better net rating and 51% for always picking the home team.'));
+  });
+
   dash.draw('favGrid', (box) => {
     box.replaceChildren();
     const g = dash.data('favs');
