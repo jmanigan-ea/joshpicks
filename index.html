@@ -418,8 +418,14 @@
     <section class="pp-sec">
       <h2 class="pp-h2">JoshPicks performance</h2>
       <p class="pp-pnote">Graded the next day against ESPN box scores. Pushes and DNPs are left out. Rows under 10 picks are faded.</p>
+      <div data-draw="perfCtl"></div>
+    </section>
+    <section class="pp-sec"><h2 class="pp-h2">Last graded night</h2><div data-draw="perfYday"></div></section>
+    <section class="pp-sec"><h2 class="pp-h2">Night by night</h2><p class="pp-pnote">Hit rate each night, with a 7-night rolling line. The dashed line is 50%.</p><div data-draw="perfTrend"></div></section>
+    <section class="pp-sec"><h2 class="pp-h2">All nights</h2>
       <div class="pp-tiles" data-draw="perfTiles"></div>
     </section>
+    <section class="pp-sec"><h2 class="pp-h2">What goes wrong</h2><p class="pp-pnote">Hit rate by flag on the pick, by his minutes, and by line size.</p><div data-draw="perfFlags"></div></section>
     <section class="pp-sec"><h2 class="pp-h2">By confidence</h2><div data-draw="perfConf"></div></section>
     <section class="pp-sec"><h2 class="pp-h2">More vs Less</h2><div data-draw="perfSide"></div></section>
     <section class="pp-sec"><h2 class="pp-h2">By stat</h2><div data-draw="perfStat"></div></section>
@@ -549,7 +555,7 @@ const dash = (() => {
   dash.loader('graded', {
     description: 'Turns each compact row of the graded-picks file into one object per graded pick, with a row key.',
     fn: ({ answer }) => {
-      const cols = ['date','player','stat','line','side','conf','prob','actual','result','model'];
+      const cols = ['date','player','stat','line','side','conf','prob','actual','result','model','flags','minutes','proj'];
       const rows = answer.rows.map((r) => {
         const o = {};
         cols.forEach((c, i) => { o[c] = r[i]; });
@@ -1630,9 +1636,114 @@ const dash = (() => {
   const money = (x) => (x < 0 ? '-$' : '$') + Math.abs(x).toFixed(2);
   const dlabel = (d) => { const p = d.split('-'); return MON[Number(p[1]) - 1] + ' ' + Number(p[2]); };
 
+
+  const pf = { board: 'main', model: 'all' };
+  const boardOf = (r) => (r.model === 'goblin' ? 'goblin' : r.model === 'demon' ? 'demon' : 'main');
+  const pRows = () => gRows().filter((r) => boardOf(r) === pf.board && (pf.model === 'all' || r.model === pf.model));
+  const perfAll = () => ['perfCtl', 'perfYday', 'perfTrend', 'perfTiles', 'perfConf', 'perfSide', 'perfStat', 'perfCal', 'perfLines', 'perfNights', 'perfFlags'].forEach((n) => dash.draw(n));
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const svgEl = (t, a) => { const e = document.createElementNS(SVGNS, t); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); return e; };
+  dash.draw('perfCtl', (box) => {
+    box.replaceChildren();
+    const row = (items, cur, set) => { const pr = mk('div', 'pp-pills'); items.forEach(([k, label]) => { const bt = mk('button', 'pp-pill' + (cur === k ? ' pp-on' : ''), label); bt.type = 'button'; bt.onclick = () => { set(k); perfAll(); }; pr.appendChild(bt); }); box.appendChild(pr); };
+    row([['main', 'Main board'], ['goblin', 'Goblins'], ['demon', 'Demons'], ['fav', 'Favorites']], pf.board, (k) => { pf.board = k; pf.model = 'all'; });
+    ['perfYday', 'perfTrend', 'perfTiles', 'perfConf', 'perfSide', 'perfStat', 'perfCal', 'perfLines', 'perfNights', 'perfFlags'].forEach((n) => { const e = document.querySelector('[data-draw="' + n + '"]'); if (e && e.parentNode) e.parentNode.hidden = pf.board === 'fav'; });
+    if (pf.board === 'fav') {
+      const fl = dash.data('favlog');
+      const fr = fl.status === 'ok' ? fl.data : [];
+      const done = fr.filter((x) => x.won === 0 || x.won === 1);
+      const tl = mk('div', 'pp-tiles');
+      const w = done.filter((x) => x.won === 1).length;
+      tile(tl, done.length ? Math.round(w / done.length * 100) + '%' : '-', 'Favorites right (' + w + ' of ' + done.length + ')');
+      tile(tl, String(fr.length - done.length), 'Waiting on results');
+      box.appendChild(tl);
+      [...grp(done, (x) => x.date).entries()].sort((a, b) => b[0].localeCompare(a[0])).forEach(([d, v]) => pbar(box, dlabel(d), { h: v.filter((x) => x.won === 1).length, n: v.length, pct: Math.round(v.filter((x) => x.won === 1).length / v.length * 100) }));
+      box.appendChild(mk('p', 'pp-pnote', 'Each night the favorite lean is saved before tip and graded against the final score. Earlier nights were not saved; the page backtest on the Favorites tab covers those.'));
+      return;
+    }
+    const tags = [...new Set(gRows().filter((r) => boardOf(r) === pf.board).map((r) => r.model))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (tags.length > 1) row([['all', 'All models']].concat(tags.map((t) => [t, t])), pf.model, (k) => { pf.model = k; });
+    if (!gRows().some((r) => boardOf(r) === pf.board)) box.appendChild(mk('p', 'pp-pnote', 'Nothing graded on this board yet. The first night is graded tomorrow morning.'));
+  });
+  dash.draw('perfYday', (box) => {
+    box.replaceChildren();
+    const rows = pRows();
+    if (!rows.length) { noData(box); return; }
+    const dates = [...new Set(rows.map((x) => x.date))].sort();
+    const d = dates[dates.length - 1];
+    const night = rows.filter((x) => x.date === d);
+    const r = rate(night);
+    const prev = dates.length > 1 ? rate(rows.filter((x) => x.date === dates[dates.length - 2])) : null;
+    const before = rows.filter((x) => x.date !== d && dates.slice(-8).includes(x.date));
+    const rb = rate(before);
+    const tl = mk('div', 'pp-tiles');
+    tile(tl, r.pct + '%', dlabel(d) + ' · ' + r.h + ' of ' + r.n, r.pct >= 55 ? 'pp-pos' : r.pct < 45 ? 'pp-neg' : '');
+    if (prev && prev.pct !== null) tile(tl, (r.pct - prev.pct > 0 ? '+' : '') + (r.pct - prev.pct), 'vs ' + dlabel(dates[dates.length - 2]) + ' (' + prev.pct + '%)', r.pct >= prev.pct ? 'pp-pos' : 'pp-neg');
+    if (rb.pct !== null) tile(tl, (r.pct - rb.pct > 0 ? '+' : '') + (r.pct - rb.pct), 'vs prior 7 nights (' + rb.pct + '%)', r.pct >= rb.pct ? 'pp-pos' : 'pp-neg');
+    box.appendChild(tl);
+    ['High', 'Medium', 'Low'].forEach((c) => { const sv = night.filter((x) => x.conf === c); if (sv.length) pbar(box, c, rate(sv)); });
+    const dc = dec(night);
+    const line = (x) => x.player + ' ' + x.side + ' ' + x.line + ' ' + x.stat + ' · model ' + x.prob + '% · actual ' + x.actual;
+    const miss = dc.filter((x) => x.result === 'MISS' && x.conf !== 'Low').sort((a, b) => b.prob - a.prob).slice(0, 5);
+    const hits = dc.filter((x) => x.result === 'HIT' && x.conf !== 'Low').sort((a, b) => b.prob - a.prob).slice(0, 5);
+    if (miss.length) { box.appendChild(mk('p', 'pp-pnote', 'Biggest misses (High or Medium)')); miss.forEach((x) => box.appendChild(mk('p', 'pp-msg', '✗ ' + line(x)))); }
+    if (hits.length) { box.appendChild(mk('p', 'pp-pnote', 'Best calls (High or Medium)')); hits.forEach((x) => box.appendChild(mk('p', 'pp-msg', '✓ ' + line(x)))); }
+  });
+  dash.draw('perfTrend', (box) => {
+    box.replaceChildren();
+    const rows = pRows();
+    if (!rows.length) { noData(box); return; }
+    const dates = [...new Set(rows.map((x) => x.date))].sort();
+    const pts = dates.map((d, i) => {
+      const day = rows.filter((x) => x.date === d);
+      const win = rows.filter((x) => dates.slice(Math.max(0, i - 6), i + 1).includes(x.date));
+      return { d: d, all: rate(day).pct, hm: rate(day.filter((x) => x.conf !== 'Low')).pct, roll: rate(win).pct };
+    });
+    const W = 360, H = 150, L = 30, B = 22, T = 8;
+    const X = (i) => (pts.length === 1 ? L + (W - L - 8) / 2 : L + i * (W - L - 8) / (pts.length - 1));
+    const Y = (v) => T + (H - T - B) * (1 - (v - 30) / 50);
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Hit rate by night' });
+    [30, 40, 50, 60, 70, 80].forEach((v) => {
+      svg.appendChild(svgEl('line', { x1: L, x2: W - 8, y1: Y(v), y2: Y(v), stroke: v === 50 ? '#9aa3b8' : '#2b3150', 'stroke-width': 1, 'stroke-dasharray': v === 50 ? '4 3' : '' }));
+      const t = svgEl('text', { x: 2, y: Y(v) + 4, fill: '#9aa3b8', 'font-size': 10 }); t.textContent = v + '%'; svg.appendChild(t);
+    });
+    const series = [['all', '#60a5fa', 'All picks'], ['hm', '#a3ff3f', 'High and Medium'], ['roll', '#ffffff', '7-night rolling']];
+    series.forEach(([k, col]) => {
+      const p = pts.filter((q) => q[k] !== null);
+      if (!p.length) return;
+      svg.appendChild(svgEl('polyline', { points: p.map((q) => X(pts.indexOf(q)) + ',' + Y(q[k])).join(' '), fill: 'none', stroke: col, 'stroke-width': k === 'roll' ? 2 : 2.5, 'stroke-dasharray': k === 'roll' ? '2 3' : '' }));
+      p.forEach((q) => svg.appendChild(svgEl('circle', { cx: X(pts.indexOf(q)), cy: Y(q[k]), r: 3, fill: col })));
+    });
+    pts.forEach((q, i) => { const t = svgEl('text', { x: X(i), y: H - 6, fill: '#9aa3b8', 'font-size': 10, 'text-anchor': 'middle' }); t.textContent = dlabel(q.d); svg.appendChild(t); });
+    box.appendChild(svg);
+    const lg = mk('div', 'pp-pnote', 'Blue: all picks · Green: High and Medium · White dotted: 7-night rolling');
+    box.appendChild(lg);
+  });
+  dash.draw('perfFlags', (box) => {
+    box.replaceChildren();
+    const rows = pRows();
+    if (!rows.length) { noData(box); return; }
+    const FL = [['Teammate out', /Teammate out/], ['Large gap', /Large gap/], ['Watch stat', /Watch stat/], ['Returning player', /Returning/], ['Small sample', /Small sample/], ['Low minutes', /Low minutes/], ['Minutes shift', /Minutes shift/], ['Day-to-day', /Day-To-Day|Day-to-day/]];
+    const withF = rows.filter((x) => x.flags !== null && x.flags !== undefined);
+    box.appendChild(mk('p', 'pp-pnote', 'By flag'));
+    if (!withF.length) box.appendChild(mk('p', 'pp-msg', 'Flags are saved on graded picks starting with the next grading, so this fills in from there.'));
+    else {
+      FL.forEach(([lab, re]) => { const sv = withF.filter((x) => re.test(x.flags)); if (sv.length) pbar(box, lab, rate(sv)); });
+      const none = withF.filter((x) => !FL.some(([, re]) => re.test(x.flags)));
+      if (none.length) pbar(box, 'No flag', rate(none));
+    }
+    box.appendChild(mk('p', 'pp-pnote', 'By his minutes'));
+    const wm = rows.filter((x) => x.minutes !== null && x.minutes !== undefined);
+    if (!wm.length) box.appendChild(mk('p', 'pp-msg', 'Minutes are saved starting with the next grading.'));
+    else [['Under 20', 0, 20], ['20 to 27', 20, 28], ['28 to 33', 28, 34], ['34 and up', 34, 99]].forEach(([lab, lo, hi]) => { const sv = wm.filter((x) => x.minutes >= lo && x.minutes < hi); if (sv.length) pbar(box, lab, rate(sv)); });
+    box.appendChild(mk('p', 'pp-pnote', 'By line size'));
+    [['1.5 or less', 0, 2], ['2 to 5.5', 2, 6], ['6 to 12.5', 6, 13], ['13 to 24.5', 13, 25], ['25 and up', 25, 999]].forEach(([lab, lo, hi]) => { const sv = rows.filter((x) => x.line >= lo && x.line < hi); if (sv.length) pbar(box, lab, rate(sv)); });
+    box.appendChild(mk('p', 'pp-pnote', 'More vs Less by confidence'));
+    ['High', 'Medium', 'Low'].forEach((c) => ['More', 'Less'].forEach((sd) => { const sv = rows.filter((x) => x.conf === c && x.side === sd); if (sv.length) pbar(box, c + ' ' + sd, rate(sv)); }));
+  });
   dash.draw('perfTiles', (box) => {
     box.replaceChildren();
-    const rows = gRows();
+    const rows = pRows();
     if (!rows.length) { noData(box); return; }
     const r = rate(rows);
     const nights = new Set(rows.map((x) => x.date)).size;
@@ -1645,7 +1756,7 @@ const dash = (() => {
   });
   dash.draw('perfConf', (box) => {
     box.replaceChildren();
-    const rows = gRows();
+    const rows = pRows();
     if (!rows.length) { noData(box); return; }
     ['High', 'Medium', 'Low'].forEach((c) => { const s = rows.filter((x) => x.conf === c); if (s.length) pbar(box, c === 'Medium' ? 'Medium' : c, rate(s)); });
     const top = [];
@@ -1655,19 +1766,19 @@ const dash = (() => {
   });
   dash.draw('perfSide', (box) => {
     box.replaceChildren();
-    const rows = gRows();
+    const rows = pRows();
     if (!rows.length) { noData(box); return; }
     ['More', 'Less'].forEach((s) => pbar(box, s, rate(rows.filter((x) => x.side === s))));
   });
   dash.draw('perfStat', (box) => {
     box.replaceChildren();
-    const rows = gRows();
+    const rows = pRows();
     if (!rows.length) { noData(box); return; }
     [...grp(rows, (x) => x.stat).entries()].map(([k, v]) => [k, rate(v)]).filter(([, r]) => r.n > 0).sort((a, b) => (b[1].n >= 10) - (a[1].n >= 10) || b[1].pct - a[1].pct || b[1].n - a[1].n).forEach(([k, r]) => pbar(box, k, r));
   });
   dash.draw('perfCal', (box) => {
     box.replaceChildren();
-    const rows = dec(gRows());
+    const rows = dec(pRows());
     if (!rows.length) { noData(box); return; }
     [['Under 65%', 0, 65], ['65 to 69%', 65, 70], ['70 to 74%', 70, 75], ['75 to 79%', 75, 80], ['80% and up', 80, 101]].forEach(([lab, lo, hi]) => {
       const s = rows.filter((x) => x.prob >= lo && x.prob < hi);
@@ -1679,7 +1790,7 @@ const dash = (() => {
   });
   dash.draw('perfLines', (box) => {
     box.replaceChildren();
-    const rows = gRows();
+    const rows = pRows();
     if (!rows.length) { noData(box); return; }
     const list = [...grp(rows, (x) => x.stat + ' ' + x.side).entries()].map(([k, v]) => [k, rate(v)]).filter(([, r]) => r.n >= 5).sort((a, b) => b[1].pct - a[1].pct || b[1].n - a[1].n);
     if (!list.length) { box.appendChild(mk('p', 'pp-msg', 'No stat and side has 5 graded picks yet.')); return; }
@@ -1687,7 +1798,7 @@ const dash = (() => {
   });
   dash.draw('perfNights', (box) => {
     box.replaceChildren();
-    const rows = gRows();
+    const rows = pRows();
     if (!rows.length) { noData(box); return; }
     [...grp(rows, (x) => x.date).entries()].sort((a, b) => b[0].localeCompare(a[0])).forEach(([d, v]) => pbar(box, dlabel(d), rate(v)));
   });
