@@ -461,7 +461,7 @@
 // Standalone runtime: stands in for the claude.ai artifact "dash" API so the same page code runs on any static host.
 const dash = (() => {
   const loaders = {}, calcs = {}, draws = {}, cache = {};
-  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json' };
+  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json' };
   const run = (n) => { const f = draws[n]; if (!f) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { f(el); } catch (e) { console.error('draw ' + n, e); } }); };
   const api = {
     loader(n, o) { loaders[n] = o; },
@@ -615,6 +615,19 @@ const dash = (() => {
     }
   });
 
+  dash.loader('goblins', {
+    description: 'Turns the goblin file into one object per goblin pick with the model percent, PrizePicks percent and the gap between them.',
+    fn: ({ answer }) => {
+      const cols = ['player','team','opp','tip','stat','line','std_line','proj','model','pp','gap','conf','flags','hit5','hit10','hit_season','games','opp_rank','last10'];
+      const rows = answer.rows.map((r) => { const o = {}; cols.forEach((c, i) => { o[c] = r[i]; }); o.game = [o.team, o.opp].sort().join(' / '); o.id = o.player + '|' + o.stat + '|' + o.line; o.pulled = answer.pulled; return o; });
+      return { columns: cols.concat(['game','id','pulled']), rows: rows, meta: [
+        { label: 'Lines', value: 'PrizePicks goblin lines, pulled ' + answer.pulled },
+        { label: 'Model', value: 'Same model as the main board, always More; model percent is shrunk halfway toward 50%' },
+        { label: 'PrizePicks percent', value: 'PrizePicks published probability for More at that goblin line. Goblin payouts are not published, so this is a value gap, not a true edge.' }
+      ] };
+    }
+  });
+
   dash.loader('results', {
     description: 'Turns the box-score results file into one object per player and stat with the actual total and whether the game is final.',
     fn: ({ answer }) => {
@@ -670,7 +683,7 @@ const dash = (() => {
     const cp = document.getElementById('pp-conf-pills'); if (cp) cp.hidden = f;
     ['tabs', 'statPills', 'confPills', 'gameRow', 'gameSheet', 'pickGrid', 'favGrid'].forEach((n) => dash.draw(n));
   };
-  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['vs', 'Vs opp'], ['mu', 'Matchups'], ['fav', 'Favorites']];
+  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['vs', 'Vs opp'], ['mu', 'Matchups'], ['gob', 'Goblins 👺'], ['fav', 'Favorites']];
   dash.draw('tabs', (box) => {
     box.replaceChildren();
     TABS.forEach(([k, label]) => {
@@ -1261,6 +1274,38 @@ const dash = (() => {
       if (mr.length > st.shown) {
         const m = mk('button', 'pp-more-btn', 'Show 50 more');
         m.type = 'button';
+        m.onclick = () => { st.shown += 50; dash.draw('pickGrid'); };
+        box.appendChild(m);
+      }
+      return;
+    }
+    if (st.tab === 'gob') {
+      const gd = dash.data('goblins');
+      if (gd.status !== 'ok') { box.appendChild(mk('p', 'pp-msg', 'Goblin lines are loading.')); return; }
+      const q = st.q.trim().toLowerCase();
+      const gr = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && !/(^|; )Out\b|Role change/.test(r.flags || '') && r.gap > 0).sort((a, b) => (b.gap - a.gap) || (b.model - a.model));
+      if (!gr.length) { box.appendChild(mk('p', 'pp-msg', 'No goblin picks match this filter.')); return; }
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + ' goblins where the model is above PrizePicks · biggest gap first · More only · lines pulled ' + gr[0].pulled));
+      gr.slice(0, st.shown).forEach((r, i) => {
+        const c = mk('div', 'pp-card pp-r-' + r.conf);
+        const h = mk('div', 'pp-ch');
+        h.appendChild(mk('span', 'pp-rk', '#' + (i + 1)));
+        h.appendChild(mk('span', 'pp-cf', r.conf + ' · +' + r.gap + ' pts'));
+        const av = mk('span', 'pp-av', initials(r.player)); av.style.background = teamBg(r.team); h.appendChild(av);
+        const tp = mk('span', 'pp-tp', r.team); tp.style.background = teamBg(r.team); h.appendChild(tp);
+        c.appendChild(h);
+        c.appendChild(mk('div', 'pp-nm', r.player));
+        const v = mk('div', 'pp-vsl'); v.appendChild(document.createTextNode('vs ' + r.opp + ' ')); v.appendChild(mk('span', 'pp-yel', r.tip)); c.appendChild(v);
+        const ln = mk('div', 'pp-ln'); ln.appendChild(mk('b', '', 'Over ' + r.line)); ln.appendChild(mk('span', 'pp-st', r.stat)); c.appendChild(ln);
+        c.appendChild(mk('div', 'pp-cov', 'Model ' + r.model + '% · PrizePicks ' + r.pp + '% · projection ' + r.proj + (r.std_line === null ? '' : ' · standard line ' + r.std_line)));
+        const l10 = r.last10 ? String(r.last10).split(',').map(Number).filter((x) => !isNaN(x)).slice(0, 10) : [];
+        const hc = l10.filter((x) => x > r.line).length;
+        c.appendChild(mk('div', 'pp-cov' + (l10.length && hc / l10.length >= 0.8 ? ' pp-hot' : ''), l10.length ? 'Cleared ' + r.line + ' in ' + hc + ' of last ' + l10.length : 'No recent games'));
+        const sw = shortWhy(r); if (sw) c.appendChild(mk('div', 'pp-sw', sw));
+        box.appendChild(c);
+      });
+      if (gr.length > st.shown) {
+        const m = mk('button', 'pp-more-btn', 'Show 50 more'); m.type = 'button';
         m.onclick = () => { st.shown += 50; dash.draw('pickGrid'); };
         box.appendChild(m);
       }
