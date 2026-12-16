@@ -8,6 +8,7 @@ FIX={'SA':'SAS','NY':'NYK','GS':'GSW','NO':'NOP','WSH':'WAS','UTAH':'UTA'}
 fx=lambda a:FIX.get(a,a)
 # ---- logs & team totals
 logs=collections.defaultdict(list)   # id -> list of game dicts
+DUNK={tuple(k.split('|')):v for k,v in R.get('dunks',{}).items()}
 SKIP={}
 tgames=collections.defaultdict(list) # team -> list of (date, set(player ids with min>0), totals, opp totals, opp)
 name2id={};id2team={}
@@ -29,7 +30,7 @@ for eid,dt,teams,rows in R['g']:
     for r in rows:
         t=fx(r[2]);o=[x for x in ts if x!=t][0]
         if r[4]<=0:continue
-        g=dict(zip(['id','name','team','st']+K,r));g['team']=t;g['date']=date;g['opp']=o;g['eid']=eid
+        g=dict(zip(['id','name','team','st']+K,r));g['team']=t;g['date']=date;g['opp']=o;g['eid']=eid;g['dnk']=DUNK.get((str(r[0]),str(eid)),0)
         logs[r[0]].append(g)
         name2id.setdefault(nm(r[1]),r[0]);id2team.setdefault(r[0],t)
 for k in logs:logs[k].sort(key=lambda g:g['date'],reverse=True)
@@ -42,8 +43,8 @@ for t,gs in tgames.items():
     for _,_,a,b,_ in gs:own.update(a);alw.update(b)
     T[t]={'g':len(gs),'poss':P,'own':own,'alw':alw}
 teams=list(T)
-FN={'Points':lambda g:g['pts'],'Rebounds':lambda g:g['reb'],'Assists':lambda g:g['ast'],'Pts+Rebs+Asts':lambda g:g['pts']+g['reb']+g['ast'],'Pts+Rebs':lambda g:g['pts']+g['reb'],'Pts+Asts':lambda g:g['pts']+g['ast'],'Rebs+Asts':lambda g:g['reb']+g['ast'],'3-PT Made':lambda g:g['tpm'],'3-PT Attempted':lambda g:g['tpa'],'FG Made':lambda g:g['fgm'],'FG Attempted':lambda g:g['fga'],'Free Throws Made':lambda g:g['ftm'],'Free Throws Attempted':lambda g:g['fta'],'Two Pointers Made':lambda g:g['fgm']-g['tpm'],'Two Pointers Attempted':lambda g:g['fga']-g['tpa'],'Steals':lambda g:g['stl'],'Blocked Shots':lambda g:g['blk'],'Blks+Stls':lambda g:g['blk']+g['stl'],'Turnovers':lambda g:g['to'],'Personal Fouls':lambda g:g['pf'],'Fantasy Score':lambda g:g['pts']+1.2*g['reb']+1.5*g['ast']+3*g['blk']+3*g['stl']-g['to'],'Offensive Rebounds':lambda g:g['oreb'],'Defensive Rebounds':lambda g:g['reb']-g['oreb']}
-WATCH={'Offensive Rebounds','Defensive Rebounds','Blocked Shots','Two Pointers Attempted','FG Attempted','Assists'}
+FN={'Points':lambda g:g['pts'],'Rebounds':lambda g:g['reb'],'Assists':lambda g:g['ast'],'Pts+Rebs+Asts':lambda g:g['pts']+g['reb']+g['ast'],'Pts+Rebs':lambda g:g['pts']+g['reb'],'Pts+Asts':lambda g:g['pts']+g['ast'],'Rebs+Asts':lambda g:g['reb']+g['ast'],'3-PT Made':lambda g:g['tpm'],'3-PT Attempted':lambda g:g['tpa'],'FG Made':lambda g:g['fgm'],'FG Attempted':lambda g:g['fga'],'Free Throws Made':lambda g:g['ftm'],'Free Throws Attempted':lambda g:g['fta'],'Two Pointers Made':lambda g:g['fgm']-g['tpm'],'Two Pointers Attempted':lambda g:g['fga']-g['tpa'],'Steals':lambda g:g['stl'],'Blocked Shots':lambda g:g['blk'],'Blks+Stls':lambda g:g['blk']+g['stl'],'Turnovers':lambda g:g['to'],'Personal Fouls':lambda g:g['pf'],'Fantasy Score':lambda g:g['pts']+1.2*g['reb']+1.5*g['ast']+3*g['blk']+3*g['stl']-g['to'],'Dunks':lambda g:g.get('dnk',0),'Offensive Rebounds':lambda g:g['oreb'],'Defensive Rebounds':lambda g:g['reb']-g['oreb']}
+WATCH={'Dunks','Offensive Rebounds','Defensive Rebounds','Blocked Shots','Two Pointers Attempted','FG Attempted','Assists'}
 mean=lambda a:sum(a)/len(a)
 # Volume lift when a rotation teammate is out. Calibrated on 2,824 season player-games (one 26+ min teammate out: points +10%, assists +11%, FGA +10%, rebounds about +2%).
 LIFT={'Points':.10,'Rebounds':.02,'Assists':.11,'Pts+Rebs+Asts':.08,'Pts+Rebs':.07,'Pts+Asts':.10,'Rebs+Asts':.05,'3-PT Made':.07,'3-PT Attempted':.07,'FG Made':.09,'FG Attempted':.10,'Free Throws Made':.12,'Free Throws Attempted':.14,'Two Pointers Made':.09,'Two Pointers Attempted':.11,'Turnovers':.09,'Steals':.03,'Blocked Shots':.03,'Blks+Stls':.03,'Personal Fouls':.03,'Fantasy Score':.08,'Offensive Rebounds':.03,'Defensive Rebounds':.02}

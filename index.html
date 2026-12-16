@@ -979,6 +979,21 @@ const dash = (() => {
     pk.appendChild(mk('span', 'pp-ar-c pp-c-' + r.conf, cfTxt(r)));
     md.appendChild(pk);
     if (r.pp !== null && r.pp !== undefined) md.appendChild(mk('div', 'pp-md-n', 'Goblin line. Model ' + r.model + '% vs PrizePicks ' + r.pp + '% (gap ' + (r.gap > 0 ? '+' : '') + r.gap + ')' + (r.std_line !== null && r.std_line !== undefined ? ' · standard line ' + r.std_line : '')));
+    if (r.pp !== null && r.pp !== undefined) {
+      const gd2 = dash.data('goblins');
+      const sib = gd2.status === 'ok' ? gd2.data.filter((x) => x.player === r.player && x.stat === r.stat).sort((p, q) => p.line - q.line) : [];
+      if (sib.length > 1) {
+        md.appendChild(mk('div', 'pp-md-n', 'Other goblin lines for ' + r.player + ' ' + r.stat + '. Tap one to see his past games against that line.'));
+        const lr = mk('div', 'pp-pills');
+        sib.forEach((x) => {
+          const bt2 = mk('button', 'pp-pill' + (x.line === r.line ? ' pp-on' : ''), 'Over ' + x.line + ' · ' + (x.hit10 === null || x.hit10 === undefined ? '-' : Math.round(x.hit10 / 10)) + '/10');
+          bt2.type = 'button';
+          bt2.onclick = () => { close(); openPick(x, rank, host, anchor); };
+          lr.appendChild(bt2);
+        });
+        md.appendChild(lr);
+      }
+    }
     const rs = dash.data('results');
     if (rs.status === 'ok') {
       const hit = rs.data.find((q) => q.key === r.player + '|' + r.stat);
@@ -1339,6 +1354,8 @@ const dash = (() => {
         const l10 = r.last10 ? String(r.last10).split(',').map(Number).filter((x) => !isNaN(x)).slice(0, 10) : [];
         const hc = l10.filter((x) => x > r.line).length;
         c.appendChild(mk('div', 'pp-cov' + (l10.length && hc / l10.length >= 0.8 ? ' pp-hot' : ''), (l10.length ? 'Cleared ' + r.line + ' in ' + hc + ' of last ' + l10.length : 'No recent games') + (r.hit_season === null || r.hit_season === undefined ? '' : ' · ' + r.hit_season + '% of ' + r.games + ' games this season')));
+        const sibs = gd.data.filter((x) => x.player === r.player && x.stat === r.stat).sort((p, q) => p.line - q.line);
+        if (sibs.length > 1) c.appendChild(mk('div', 'pp-cov', 'Goblin lines: ' + sibs.map((x) => x.line).join(' · ') + ' · tap to compare'));
         const sw = shortWhy(r); if (sw) c.appendChild(mk('div', 'pp-sw', sw));
         c.addEventListener('click', () => openPick(r, i + 1, c.parentNode, c));
         box.appendChild(c);
