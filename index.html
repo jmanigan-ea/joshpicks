@@ -30,6 +30,12 @@
   .pp-games::-webkit-scrollbar { display: none; }
   .pp-game { flex: none; width: 210px; text-align: left; font: inherit; color: #ffffff; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 0; overflow: hidden; cursor: pointer; }
   .pp-game.pp-on { border-color: var(--pur); }
+  .pp-game.pp-done { opacity: 0.5; filter: grayscale(1); }
+  .pp-game.pp-done.pp-on { opacity: 0.85; }
+  .pp-star { position: absolute; top: 8px; right: 10px; z-index: 2; background: none; border: 0; color: #9aa3b8; font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+  .pp-star.pp-on { color: #facc15; }
+  .pp-lc { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; color: #c4b5fd; background: #241a52; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+  .pp-alert { font-size: 12px; font-weight: 700; color: #fca5a5; background: #3a1620; border-radius: 8px; padding: 4px 8px; margin: 4px 0; }
   .pp-gtm { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; font-size: 18px; font-weight: 700; }
   .pp-gtm + .pp-gtm { padding-top: 8px; }
   .pp-av { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #ffffff; }
@@ -467,7 +473,7 @@
 // Standalone runtime: stands in for the claude.ai artifact "dash" API so the same page code runs on any static host.
 const dash = (() => {
   const loaders = {}, calcs = {}, draws = {}, cache = {};
-  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json', demons: 'data/demons.json', favlog: 'data/favlog.json' };
+  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json', demons: 'data/demons.json', favlog: 'data/favlog.json', injuries: 'data/injuries.json' };
   const run = (n) => { const f = draws[n]; if (!f) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { f(el); } catch (e) { console.error('draw ' + n, e); } }); };
   const api = {
     loader(n, o) { loaders[n] = o; },
@@ -498,7 +504,13 @@ const dash = (() => {
 </script>
 <script>
 (function () {
-  const st = { vsf: '', win: 'L10', sweep: false, tab: 'pop', stat: '', games: new Set(), q: '', conf: '', inj: false, shown: 50 };
+  const st = { vsf: '', win: 'L10', sweep: false, tab: 'pop', stat: '', games: new Set(), q: '', conf: '', inj: false, shown: 50, sort: 'best', stars: new Set() };
+  try {
+    const sv = JSON.parse(localStorage.getItem('jp_f') || '{}');
+    if (sv.stat) st.stat = sv.stat; if (sv.conf) st.conf = sv.conf; if (sv.win === 'S') st.win = 'S'; if (sv.sort) st.sort = sv.sort; if (sv.inj) st.inj = true;
+    if (Array.isArray(sv.stars)) sv.stars.forEach((k) => st.stars.add(k));
+  } catch (e) { /* storage unavailable */ }
+  const persist = () => { try { localStorage.setItem('jp_f', JSON.stringify({ stat: st.stat, conf: st.conf, win: st.win, sort: st.sort, inj: st.inj, stars: [...st.stars] })); } catch (e) { /* ignore */ } };
   const TC = { ATL:'#C8102E', BOS:'#007A33', BKN:'#2b2b2b', CHA:'#00788C', CHI:'#CE1141', CLE:'#860038', DAL:'#00538C', DEN:'#0E2240', DET:'#C8102E', GSW:'#1D428A', HOU:'#CE1141', IND:'#002D62', LAC:'#C8102E', LAL:'#552583', MEM:'#5D76A9', MIA:'#98002E', MIL:'#00471B', MIN:'#236192', NOP:'#0C2340', NYK:'#006BB6', OKC:'#007AC1', ORL:'#0077C0', PHI:'#006BB6', PHX:'#E56020', POR:'#E03A3E', SAC:'#5A2D81', SAS:'#8a8d8f', TOR:'#CE1141', UTA:'#4a2a85', WAS:'#E31837' };
   const STARS = ['Luka Doncic','Anthony Edwards','LaMelo Ball','Cade Cunningham','Kawhi Leonard','Paolo Banchero','Jalen Williams','Chet Holmgren','Lauri Markkanen','Jimmy Butler III','Evan Mobley','Jaylen Brown','Kon Knueppel','Jalen Duren','Myles Turner','Kristaps Porzingis','Jaren Jackson Jr.','Bradley Beal','Zach LaVine','Dereck Lively II','RJ Barrett'];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -677,6 +689,15 @@ const dash = (() => {
     }
   });
 
+  dash.loader('injuries', {
+    description: 'Turns the injury-change file into one object per player whose status changed since the lines were pulled.',
+    fn: ({ answer }) => {
+      const cols = ['player','was','now'];
+      const rows = answer.rows.map((r) => { const o = {}; cols.forEach((c, i) => { o[c] = r[i]; }); return o; });
+      return { columns: cols, rows: rows, meta: [{ label: 'Source', value: 'ESPN injury report compared with the report at the time the lines were pulled' }] };
+    }
+  });
+
   dash.loader('favlog', {
     description: 'Turns the favorites log into one object per game lean with the winner once graded.',
     fn: ({ answer }) => {
@@ -731,6 +752,7 @@ const dash = (() => {
   const nv = (x) => (x === null || x === undefined ? -1 : x);
   const rowsOf = () => { const g = dash.data('props'); return g.status === 'ok' ? g.data : []; };
   const redraw = () => {
+    persist();
     const f = st.tab === 'fav';
     const gs = document.getElementById('pp-gamesec'); if (gs) gs.hidden = st.tab !== 'pop';
     const pk = document.getElementById('pp-picks'); if (pk) pk.hidden = f;
@@ -741,7 +763,7 @@ const dash = (() => {
     const cp = document.getElementById('pp-conf-pills'); if (cp) cp.hidden = f;
     ['tabs', 'statPills', 'confPills', 'gameRow', 'gameSheet', 'pickGrid', 'favGrid', 'favRec'].forEach((n) => dash.draw(n));
   };
-  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['mu', 'Matchups'], ['gob', 'Goblins 👺'], ['fav', 'Favorites']];
+  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['mu', 'Matchups'], ['gob', 'Goblins 👺'], ['mine', 'My picks ★'], ['fav', 'Favorites']];
   dash.draw('tabs', (box) => {
     box.replaceChildren();
     TABS.forEach(([k, label]) => {
@@ -765,10 +787,10 @@ const dash = (() => {
     const c = v.filter((x) => covers(r, x)).length;
     return { pct: v.length ? (c / v.length) * 100 : -1, txt: c + '/' + v.length + ' covered', n: v.length, c: c };
   };
-  const base = (skipGame) => {
+  const base = (skipGame, incStarted) => {
     const q = st.q.trim().toLowerCase();
     return rowsOf().filter((r) =>
-      !started(r.tip) &&
+      (incStarted || !started(r.tip) || st.games.has(r.game)) &&
       (!st.stat || r.stat === st.stat) &&
       (skipGame || !st.games.size || st.games.has(r.game)) &&
       (!q || r.player.toLowerCase().includes(q)) &&
@@ -827,10 +849,21 @@ const dash = (() => {
   dash.draw('confPills', (box) => {
     box.replaceChildren();
     if (!rowsOf().length) return;
-    pill(box, 'Last 5', st.win === 'L5', () => { st.win = 'L5'; st.shown = 50; redraw(); });
     pill(box, 'Last 10', st.win === 'L10', () => { st.win = 'L10'; st.shown = 50; redraw(); });
     pill(box, 'Season', st.win === 'S', () => { st.win = 'S'; st.shown = 50; redraw(); });
     pill(box, 'Covered every game', st.sweep, () => { st.sweep = !st.sweep; st.shown = 50; redraw(); });
+    const so = document.createElement('select');
+    so.className = 'pp-sel'; so.setAttribute('aria-label', 'Sort');
+    [['best', 'Sort: best first'], ['hit10', 'Sort: last 10 hit rate'], ['season', 'Sort: season hit rate'], ['prob', 'Sort: model percent'], ['edge', 'Sort: gap to line']].forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; if (v === st.sort) o.selected = true; so.appendChild(o); });
+    so.onchange = () => { st.sort = so.value; st.shown = 50; redraw(); };
+    box.appendChild(so);
+    if (st.stat || st.conf || st.win !== 'L10' || st.sweep || st.sort !== 'best' || st.games.size || st.q) {
+      pill(box, 'Reset filters', false, () => {
+        st.stat = ''; st.conf = ''; st.win = 'L10'; st.sweep = false; st.sort = 'best'; st.games.clear(); st.q = ''; st.shown = 50;
+        const qi = document.getElementById('pp-q'); if (qi) qi.value = '';
+        redraw();
+      });
+    }
 
   });
 
@@ -838,12 +871,12 @@ const dash = (() => {
     box.replaceChildren();
     const g = dash.data('props');
     if (g.status !== 'ok') return;
-    const rows = base(true);
+    const rows = base(true, true);
     const games = new Map();
-    g.data.forEach((r) => { if (!started(r.tip) && !games.has(r.game)) games.set(r.game, { game: r.game, team: r.team, opp: r.opp, tip: r.tip, n: 0 }); });
+    g.data.forEach((r) => { if (!games.has(r.game)) games.set(r.game, { game: r.game, team: r.team, opp: r.opp, tip: r.tip, n: 0 }); });
     rows.forEach((r) => { games.get(r.game).n += 1; });
     [...games.values()].sort((a, b) => started(a.tip) - started(b.tip) || tipMin(a.tip) - tipMin(b.tip) || a.game.localeCompare(b.game)).forEach((gm) => {
-      const b = mk('button', 'pp-game' + (st.games.has(gm.game) ? ' pp-on' : ''));
+      const b = mk('button', 'pp-game' + (st.games.has(gm.game) ? ' pp-on' : '') + (started(gm.tip) ? ' pp-done' : ''));
       b.type = 'button';
       [gm.team, gm.opp].forEach((t) => {
         const row = mk('div', 'pp-gtm');
@@ -1192,6 +1225,21 @@ const dash = (() => {
     ov.appendChild(md); mountOv(ov, md, anchor);
   };
 
+  const sk = (r) => (r.tier || 'S') + '|' + r.player + '|' + r.stat + '|' + r.line;
+  let LCM = null;
+  const lineCount = (r) => {
+    if (!LCM) {
+      LCM = new Map();
+      ['props', 'goblins', 'demons'].forEach((nm) => { const d = dash.data(nm); if (d.status === 'ok') d.data.forEach((x) => { const k = x.player + '|' + x.stat; if (!LCM.has(k)) LCM.set(k, new Set()); LCM.get(k).add((x.tier || 'S') + x.line); }); });
+    }
+    const z = LCM.get(r.player + '|' + r.stat);
+    return z ? z.size : 1;
+  };
+  let INJM = null;
+  const injChange = (r) => {
+    if (!INJM) { INJM = new Map(); const d = dash.data('injuries'); if (d.status === 'ok') d.data.forEach((x) => INJM.set(x.player, x)); }
+    return INJM.get(r.player) || null;
+  };
   const buildCard = (r, rank) => {
     const c = mk('div', 'pp-card pp-r-' + r.conf);
     c.setAttribute('data-key', encodeURIComponent(r.id));
@@ -1205,7 +1253,18 @@ const dash = (() => {
     tp.style.background = teamBg(r.team);
     h.appendChild(tp);
     c.appendChild(h);
+    c.style.position = 'relative';
+    const star = mk('button', 'pp-star' + (st.stars.has(sk(r)) ? ' pp-on' : ''), st.stars.has(sk(r)) ? '★' : '☆');
+    star.type = 'button'; star.setAttribute('aria-label', 'Star this pick');
+    star.onclick = (ev) => {
+      ev.stopPropagation();
+      if (st.stars.has(sk(r))) st.stars.delete(sk(r)); else st.stars.add(sk(r));
+      persist();
+      if (st.tab === 'mine') dash.draw('pickGrid'); else { star.classList.toggle('pp-on', st.stars.has(sk(r))); star.textContent = st.stars.has(sk(r)) ? '★' : '☆'; }
+    };
+    c.appendChild(star);
     c.appendChild(mk('div', 'pp-nm', r.player));
+    { const ic = injChange(r); if (ic) c.appendChild(mk('div', 'pp-alert', '⚠ Status changed: ' + ic.was + ' to ' + ic.now)); }
     const v = mk('div', 'pp-vsl');
     v.appendChild(document.createTextNode('vs ' + r.opp + ' '));
     v.appendChild(mk('span', 'pp-yel', r.tip));
@@ -1223,6 +1282,8 @@ const dash = (() => {
     num(big, r, 'line');
     ln.appendChild(big);
     ln.appendChild(mk('span', 'pp-st', r.stat));
+    if (r.tier === 'G' || r.tier === 'D') ln.appendChild(mk('span', 'pp-lc', r.tier === 'G' ? 'Goblin' : 'Demon'));
+    { const n = lineCount(r); if (n > 1) ln.appendChild(mk('span', 'pp-lc', n + ' lines')); }
     c.appendChild(ln);
     const cv = cov(r);
     c.appendChild(mk('div', 'pp-cov' + (cv.pct >= 70 ? ' pp-hot' : cv.pct >= 0 && cv.pct < 50 ? ' pp-cold' : ''), (st.win === 'L5' ? 'L5 ' : st.win === 'L10' ? 'L10 ' : '') + cv.txt));
@@ -1253,6 +1314,7 @@ const dash = (() => {
 
   dash.draw('pickGrid', (box) => {
     box.replaceChildren();
+    LCM = null; INJM = null;
     const g = dash.data('props');
     if (g.status === 'loading') { box.appendChild(mk('p', 'pp-msg', 'Loading picks…')); return; }
     if (g.status === 'error') { box.appendChild(mk('p', 'pp-msg', 'The props file did not load.')); return; }
@@ -1380,7 +1442,7 @@ const dash = (() => {
       });
       box.appendChild(pr3);
       const h = (x) => (x === null || x === undefined ? -1 : x);
-      const gr0 = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? (r.games >= 10 && (se ? h(r.hit_season) >= 97 : tk ? (r.hit10 >= 100 && h(r.hit_season) >= 60 && r.line > lowest[r.player + '|' + r.stat]) : (!hi || (r.hit10 >= 90 && r.line > lowest[r.player + '|' + r.stat])))) : (r.gap > 0 && r.games >= 10 && r.hit10 >= 70))).sort(safe ? (a, b) => (se ? (h(b.hit_season) - h(a.hit_season)) || (b.games - a.games) : 0) || (h(b.hit10) - h(a.hit10)) || (h(b.hit_season) - h(a.hit_season)) || (h(b.hit5) - h(a.hit5)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
+      const gr0 = gd.data.filter((r) => (!started(r.tip) || st.games.has(r.game)) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? (r.games >= 10 && (se ? h(r.hit_season) >= 97 : tk ? (r.hit10 >= 100 && h(r.hit_season) >= 60 && r.line > lowest[r.player + '|' + r.stat]) : (!hi || (r.hit10 >= 90 && r.line > lowest[r.player + '|' + r.stat])))) : (r.gap > 0 && r.games >= 10 && r.hit10 >= 70))).sort(safe ? (a, b) => (se ? (h(b.hit_season) - h(a.hit_season)) || (b.games - a.games) : 0) || (h(b.hit10) - h(a.hit10)) || (h(b.hit_season) - h(a.hit_season)) || (h(b.hit5) - h(a.hit5)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
       const bestBy = {};
       if (safe) gr0.forEach((r) => { const k = r.player + '|' + r.stat; const o = bestBy[k]; if (!o || (se ? r.line > o.line : (h(r.hit10) > h(o.hit10) || (h(r.hit10) === h(o.hit10) && r.line > o.line)))) bestBy[k] = r; });
       let gr = safe ? gr0.filter((r) => bestBy[r.player + '|' + r.stat] === r) : gr0;
@@ -1395,6 +1457,8 @@ const dash = (() => {
       box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (se ? ' picks · covered 97% to 100% of his games this season (10+ games played), one card per player and stat at his highest such line. Ranked by season rate, then games played. Tap a card to switch lines' : tk ? ' picks · 10 of his last 10 covered, 60%+ of the season, above his lowest goblin line, one pick per player. Ranked by season rate. Tap a card to switch lines' : hi ? ' goblins above the lowest goblin line with 9 or 10 of his last 10 covered · one card per player and stat, his highest such line, ranked by last 10, then season. Tap the card to switch lines' : safe ? ' goblins · one card per player and stat: the highest line that still has his best last-10 hit rate, ranked by last 10, then season, then last 5 (10+ games played). Tap the card to switch lines' : ' goblins where the model is above PrizePicks and he cleared the line in 7+ of his last 10 · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
       gr.slice(0, st.shown).forEach((r, i) => {
         const c = mk('div', 'pp-card pp-r-' + r.conf);
+        c.style.position = 'relative';
+        { const star = mk('button', 'pp-star' + (st.stars.has(sk(r)) ? ' pp-on' : ''), st.stars.has(sk(r)) ? '★' : '☆'); star.type = 'button'; star.setAttribute('aria-label', 'Star this pick'); star.onclick = (ev) => { ev.stopPropagation(); if (st.stars.has(sk(r))) st.stars.delete(sk(r)); else st.stars.add(sk(r)); persist(); star.classList.toggle('pp-on', st.stars.has(sk(r))); star.textContent = st.stars.has(sk(r)) ? '★' : '☆'; }; c.appendChild(star); }
         const h = mk('div', 'pp-ch');
         h.appendChild(mk('span', 'pp-rk', '#' + (i + 1)));
         h.appendChild(mk('span', 'pp-cf', r.conf + ' · ' + (r.gap > 0 ? '+' : '') + r.gap + ' pts'));
@@ -1421,15 +1485,24 @@ const dash = (() => {
       }
       return;
     }
+    if (st.tab === 'mine') {
+      const all = [];
+      ['props', 'goblins', 'demons'].forEach((nm) => { const d = dash.data(nm); if (d.status === 'ok') d.data.forEach((r) => { if (st.stars.has(sk(r))) all.push(r); }); });
+      if (!all.length) { box.appendChild(mk('p', 'pp-msg', 'Tap the ☆ on any card to keep it here.')); return; }
+      box.appendChild(mk('div', 'pp-cnt', all.length + ' starred · tap a card'));
+      all.forEach((r, i) => box.appendChild(buildCard(r, i + 1)));
+      return;
+    }
     const gapSrt = (a, b) => (Math.abs(Number(b.edge_pct) || 0) - Math.abs(Number(a.edge_pct) || 0)) || (nv(b.prob) - nv(a.prob));
-    let rows = base(false).sort(st.tab === 'top20' || st.tab === 'top20p' ? gapSrt : srt);
-    if (st.tab === 'top20p') {
+    const sortFn = st.tab === 'top20' ? gapSrt : st.sort === 'hit10' ? (a, b) => (nv(b.hit10) - nv(a.hit10)) || srt(a, b) : st.sort === 'season' ? (a, b) => (nv(b.hit_season) - nv(a.hit_season)) || srt(a, b) : st.sort === 'prob' ? (a, b) => (nv(b.prob) - nv(a.prob)) || srt(a, b) : st.sort === 'edge' ? gapSrt : srt;
+    let rows = base(false).sort(sortFn);
+    if (st.tab === 'top20') {
       const seen = new Set();
       rows = rows.filter((r) => (seen.has(r.player) ? false : (seen.add(r.player), true)));
     }
-    if (st.tab === 'top20' || st.tab === 'top20p') { rows = rows.slice(0, 20); }
+    if (st.tab === 'top20') { rows = rows.slice(0, 20); }
     if (!rows.length) { box.appendChild(mk('p', 'pp-msg', 'No picks match these filters.')); return; }
-    box.appendChild(mk('div', 'pp-cnt', Math.min(st.tab === 'pop' ? st.shown : 20, rows.length) + ' of ' + rows.length + ' picks · ' + (st.tab === 'top20' || st.tab === 'top20p' ? 'biggest gap to the line first' : 'best first') + ' · tap a card'));
+    box.appendChild(mk('div', 'pp-cnt', Math.min(st.tab === 'pop' ? st.shown : 20, rows.length) + ' of ' + rows.length + ' picks · ' + (st.tab === 'top20' ? 'one pick per player, biggest gap to the line first' : st.sort === 'best' ? 'best first' : 'sorted by ' + ({ hit10: 'last 10 hit rate', season: 'season hit rate', prob: 'model percent', edge: 'gap to the line' })[st.sort]) + ' · tap a card'));
     rows.slice(0, st.shown).forEach((r, i) => box.appendChild(buildCard(r, i + 1)));
     if (rows.length > st.shown) {
       const m = mk('button', 'pp-more-btn', 'Show 50 more');
