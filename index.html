@@ -670,7 +670,7 @@ const dash = (() => {
     const cp = document.getElementById('pp-conf-pills'); if (cp) cp.hidden = f;
     ['tabs', 'statPills', 'confPills', 'gameRow', 'gameSheet', 'pickGrid', 'favGrid'].forEach((n) => dash.draw(n));
   };
-  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['vs', 'Vs opp'], ['fav', 'Favorites']];
+  const TABS = [['pop', 'All picks'], ['top20', 'Top 20 🔥'], ['top20p', 'Players'], ['vs', 'Vs opp'], ['mu', 'Matchups'], ['fav', 'Favorites']];
   dash.draw('tabs', (box) => {
     box.replaceChildren();
     TABS.forEach(([k, label]) => {
@@ -1226,6 +1226,39 @@ const dash = (() => {
         box.appendChild(c);
       });
       if (vr.length > st.shown) {
+        const m = mk('button', 'pp-more-btn', 'Show 50 more');
+        m.type = 'button';
+        m.onclick = () => { st.shown += 50; dash.draw('pickGrid'); };
+        box.appendChild(m);
+      }
+      return;
+    }
+    if (st.tab === 'mu') {
+      const easeOf = (r) => { const k = Number(r.opp_rank); return !(k > 0) ? -1 : r.side === 'More' ? 31 - k : k; };
+      const vd = (e) => (e >= 21 ? 'Good' : e >= 11 ? 'Neutral' : 'Tough');
+      const all = base(false).filter((r) => easeOf(r) > 0 && !/Role change/.test(r.flags || ''));
+      const cn = (k) => all.filter((r) => vd(easeOf(r)) === k).length;
+      const pr2 = mk('div', 'pp-pills');
+      [['', 'All (' + all.length + ')'], ['Good', 'Good matchup (' + cn('Good') + ')'], ['Neutral', 'Neutral (' + cn('Neutral') + ')'], ['Tough', 'Tough (' + cn('Tough') + ')']].forEach(([k, label]) => {
+        const bt = mk('button', 'pp-pill' + ((st.muf || '') === k ? ' pp-on' : ''), label);
+        bt.type = 'button';
+        bt.onclick = () => { st.muf = k; st.shown = 50; dash.draw('pickGrid'); };
+        pr2.appendChild(bt);
+      });
+      box.appendChild(pr2);
+      const mr = all.filter((r) => !st.muf || vd(easeOf(r)) === st.muf).sort((a, b) => (easeOf(b) - easeOf(a)) || (nv(b.prob) - nv(a.prob)) || (R[b.conf] - R[a.conf]));
+      if (!mr.length) { box.appendChild(mk('p', 'pp-msg', 'No picks match this filter.')); return; }
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, mr.length) + ' of ' + mr.length + ' picks · easiest matchup for the pick first, then highest model % · tap a card'));
+      mr.slice(0, st.shown).forEach((r, i) => {
+        const c = buildCard(r, i + 1);
+        const e = easeOf(r), k = Number(r.opp_rank), v = vd(e);
+        const tag = mk('div', 'pp-sw', v + ' matchup for ' + r.side + ' · ' + r.opp + ' rank ' + (r.side === 'More' ? 31 - k : k) + ' of 30 in ease');
+        tag.style.color = v === 'Good' ? '#4ade80' : v === 'Tough' ? '#f87171' : '#60a5fa';
+        const bt = c.querySelector('.pp-bt');
+        c.insertBefore(tag, bt);
+        box.appendChild(c);
+      });
+      if (mr.length > st.shown) {
         const m = mk('button', 'pp-more-btn', 'Show 50 more');
         m.type = 'button';
         m.onclick = () => { st.shown += 50; dash.draw('pickGrid'); };
