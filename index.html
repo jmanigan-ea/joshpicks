@@ -1363,11 +1363,11 @@ const dash = (() => {
       const gd = dash.data('goblins');
       if (gd.status !== 'ok') { box.appendChild(mk('p', 'pp-msg', 'Goblin lines are loading.')); return; }
       const q = st.q.trim().toLowerCase();
-      const safe = (st.gm || 'hit') !== 'value', hi = st.gm === 'higher', tk = st.gm === 'ticket';
+      const safe = true, se = st.gm === 'season', hi = st.gm === 'higher', tk = st.gm === 'ticket';
       const lowest = {};
       gd.data.forEach((r) => { const k = r.player + '|' + r.stat; if (lowest[k] === undefined || r.line < lowest[k]) lowest[k] = r.line; });
       const pr3 = mk('div', 'pp-pills');
-      [['hit', 'Highest hit rate'], ['higher', 'Higher lines'], ['ticket', 'Top 20'], ['value', 'Best value']].forEach(([k, label]) => {
+      [['hit', 'Highest hit rate'], ['higher', 'Higher lines'], ['ticket', 'Top 20'], ['season', '97%+ season']].forEach(([k, label]) => {
         const bt = mk('button', 'pp-pill' + ((st.gm || 'hit') === k ? ' pp-on' : ''), label);
         bt.type = 'button';
         bt.onclick = () => { st.gm = k; st.shown = 50; dash.draw('pickGrid'); };
@@ -1375,9 +1375,9 @@ const dash = (() => {
       });
       box.appendChild(pr3);
       const h = (x) => (x === null || x === undefined ? -1 : x);
-      const gr0 = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? (r.games >= 10 && (tk ? (r.hit10 >= 100 && h(r.hit_season) >= 60 && r.line > lowest[r.player + '|' + r.stat]) : (!hi || (r.hit10 >= 90 && r.line > lowest[r.player + '|' + r.stat])))) : (r.gap > 0 && r.games >= 10 && r.hit10 >= 70))).sort(safe ? (a, b) => (h(b.hit10) - h(a.hit10)) || (h(b.hit_season) - h(a.hit_season)) || (h(b.hit5) - h(a.hit5)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
+      const gr0 = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? (r.games >= 10 && (se ? h(r.hit_season) >= 97 : tk ? (r.hit10 >= 100 && h(r.hit_season) >= 60 && r.line > lowest[r.player + '|' + r.stat]) : (!hi || (r.hit10 >= 90 && r.line > lowest[r.player + '|' + r.stat])))) : (r.gap > 0 && r.games >= 10 && r.hit10 >= 70))).sort(safe ? (a, b) => (se ? (h(b.hit_season) - h(a.hit_season)) || (b.games - a.games) : 0) || (h(b.hit10) - h(a.hit10)) || (h(b.hit_season) - h(a.hit_season)) || (h(b.hit5) - h(a.hit5)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
       const bestBy = {};
-      if (safe) gr0.forEach((r) => { const k = r.player + '|' + r.stat; const o = bestBy[k]; if (!o || h(r.hit10) > h(o.hit10) || (h(r.hit10) === h(o.hit10) && r.line > o.line)) bestBy[k] = r; });
+      if (safe) gr0.forEach((r) => { const k = r.player + '|' + r.stat; const o = bestBy[k]; if (!o || (se ? r.line > o.line : (h(r.hit10) > h(o.hit10) || (h(r.hit10) === h(o.hit10) && r.line > o.line)))) bestBy[k] = r; });
       let gr = safe ? gr0.filter((r) => bestBy[r.player + '|' + r.stat] === r) : gr0;
       if (tk) {
         const stepsOf = (r) => gd.data.filter((x) => x.player === r.player && x.stat === r.stat && x.line < r.line).length;
@@ -1387,7 +1387,7 @@ const dash = (() => {
         gr = pickd;
       }
       if (!gr.length) { box.appendChild(mk('p', 'pp-msg', 'No goblin picks match this filter.')); return; }
-      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (tk ? ' picks · 10 of his last 10 covered, 60%+ of the season, above his lowest goblin line, one pick per player. Ranked by season rate. Tap a card to switch lines' : hi ? ' goblins above the lowest goblin line with 9 or 10 of his last 10 covered · one card per player and stat, his highest such line, ranked by last 10, then season. Tap the card to switch lines' : safe ? ' goblins · one card per player and stat: the highest line that still has his best last-10 hit rate, ranked by last 10, then season, then last 5 (10+ games played). Tap the card to switch lines' : ' goblins where the model is above PrizePicks and he cleared the line in 7+ of his last 10 · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (se ? ' picks · covered 97% to 100% of his games this season (10+ games played), one card per player and stat at his highest such line. Ranked by season rate, then games played. Tap a card to switch lines' : tk ? ' picks · 10 of his last 10 covered, 60%+ of the season, above his lowest goblin line, one pick per player. Ranked by season rate. Tap a card to switch lines' : hi ? ' goblins above the lowest goblin line with 9 or 10 of his last 10 covered · one card per player and stat, his highest such line, ranked by last 10, then season. Tap the card to switch lines' : safe ? ' goblins · one card per player and stat: the highest line that still has his best last-10 hit rate, ranked by last 10, then season, then last 5 (10+ games played). Tap the card to switch lines' : ' goblins where the model is above PrizePicks and he cleared the line in 7+ of his last 10 · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
       gr.slice(0, st.shown).forEach((r, i) => {
         const c = mk('div', 'pp-card pp-r-' + r.conf);
         const h = mk('div', 'pp-ch');
