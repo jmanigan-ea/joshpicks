@@ -978,7 +978,7 @@ const dash = (() => {
     pk.appendChild(mk('span', 'pp-pk-s ' + (more ? 'pp-up' : 'pp-dn'), (more ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat));
     pk.appendChild(mk('span', 'pp-ar-c pp-c-' + r.conf, cfTxt(r)));
     md.appendChild(pk);
-    if (r.pp !== null && r.pp !== undefined) md.appendChild(mk('div', 'pp-md-n', 'Goblin line. Model ' + r.model + '% vs PrizePicks ' + r.pp + '% (gap +' + r.gap + ')' + (r.std_line !== null && r.std_line !== undefined ? ' · standard line ' + r.std_line : '')));
+    if (r.pp !== null && r.pp !== undefined) md.appendChild(mk('div', 'pp-md-n', 'Goblin line. Model ' + r.model + '% vs PrizePicks ' + r.pp + '% (gap ' + (r.gap > 0 ? '+' : '') + r.gap + ')' + (r.std_line !== null && r.std_line !== undefined ? ' · standard line ' + r.std_line : '')));
     const rs = dash.data('results');
     if (rs.status === 'ok') {
       const hit = rs.data.find((q) => q.key === r.player + '|' + r.stat);
@@ -1311,14 +1311,24 @@ const dash = (() => {
       const gd = dash.data('goblins');
       if (gd.status !== 'ok') { box.appendChild(mk('p', 'pp-msg', 'Goblin lines are loading.')); return; }
       const q = st.q.trim().toLowerCase();
-      const gr = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && !/(^|; )Out\b|Role change/.test(r.flags || '') && r.gap > 0).sort((a, b) => (b.gap - a.gap) || (b.model - a.model));
+      const safe = st.gm === 'safe';
+      const pr3 = mk('div', 'pp-pills');
+      [['value', 'Best value'], ['safe', 'Safest']].forEach(([k, label]) => {
+        const bt = mk('button', 'pp-pill' + ((st.gm || 'value') === k ? ' pp-on' : ''), label);
+        bt.type = 'button';
+        bt.onclick = () => { st.gm = k; st.shown = 50; dash.draw('pickGrid'); };
+        pr3.appendChild(bt);
+      });
+      box.appendChild(pr3);
+      const sc = (r) => 0.5 * r.model + 0.5 * (r.hit10 === null || r.hit10 === undefined ? r.model : r.hit10);
+      const gr = gd.data.filter((r) => !started(r.tip) && (!st.stat || r.stat === st.stat) && (!st.games.size || st.games.has(r.game)) && (!q || r.player.toLowerCase().includes(q)) && (st.conf === '' || (st.conf === 'MediumUp' ? r.conf !== 'Low' : r.conf === st.conf)) && (safe ? r.games >= 10 : r.gap > 0)).sort(safe ? (a, b) => (sc(b) - sc(a)) || (b.model - a.model) : (a, b) => (b.gap - a.gap) || (b.model - a.model));
       if (!gr.length) { box.appendChild(mk('p', 'pp-msg', 'No goblin picks match this filter.')); return; }
-      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + ' goblins where the model is above PrizePicks · biggest gap first · More only · lines pulled ' + gr[0].pulled));
+      box.appendChild(mk('div', 'pp-cnt', Math.min(st.shown, gr.length) + ' of ' + gr.length + (safe ? ' goblins · most likely to clear first (model percent and last-10 clears, 10+ games played), even when PrizePicks prices them higher' : ' goblins where the model is above PrizePicks · biggest gap first') + ' · More only · lines pulled ' + gr[0].pulled));
       gr.slice(0, st.shown).forEach((r, i) => {
         const c = mk('div', 'pp-card pp-r-' + r.conf);
         const h = mk('div', 'pp-ch');
         h.appendChild(mk('span', 'pp-rk', '#' + (i + 1)));
-        h.appendChild(mk('span', 'pp-cf', r.conf + ' · +' + r.gap + ' pts'));
+        h.appendChild(mk('span', 'pp-cf', r.conf + ' · ' + (r.gap > 0 ? '+' : '') + r.gap + ' pts'));
         const av = mk('span', 'pp-av', initials(r.player)); av.style.background = teamBg(r.team); h.appendChild(av);
         const tp = mk('span', 'pp-tp', r.team); tp.style.background = teamBg(r.team); h.appendChild(tp);
         c.appendChild(h);
@@ -1328,7 +1338,7 @@ const dash = (() => {
         c.appendChild(mk('div', 'pp-cov', 'Model ' + r.model + '% · PrizePicks ' + r.pp + '% · projection ' + r.proj + (r.std_line === null ? '' : ' · standard line ' + r.std_line)));
         const l10 = r.last10 ? String(r.last10).split(',').map(Number).filter((x) => !isNaN(x)).slice(0, 10) : [];
         const hc = l10.filter((x) => x > r.line).length;
-        c.appendChild(mk('div', 'pp-cov' + (l10.length && hc / l10.length >= 0.8 ? ' pp-hot' : ''), l10.length ? 'Cleared ' + r.line + ' in ' + hc + ' of last ' + l10.length : 'No recent games'));
+        c.appendChild(mk('div', 'pp-cov' + (l10.length && hc / l10.length >= 0.8 ? ' pp-hot' : ''), (l10.length ? 'Cleared ' + r.line + ' in ' + hc + ' of last ' + l10.length : 'No recent games') + (r.hit_season === null || r.hit_season === undefined ? '' : ' · ' + r.hit_season + '% of the season')));
         const sw = shortWhy(r); if (sw) c.appendChild(mk('div', 'pp-sw', sw));
         c.addEventListener('click', () => openPick(r, i + 1, c.parentNode, c));
         box.appendChild(c);
