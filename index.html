@@ -1233,14 +1233,15 @@ const dash = (() => {
       }
       return;
     }
-    let rows = base(false).sort(srt);
+    const gapSrt = (a, b) => (Math.abs(Number(b.edge_pct) || 0) - Math.abs(Number(a.edge_pct) || 0)) || (nv(b.prob) - nv(a.prob));
+    let rows = base(false).sort(st.tab === 'top20' || st.tab === 'top20p' ? gapSrt : srt);
     if (st.tab === 'top20p') {
       const seen = new Set();
       rows = rows.filter((r) => (seen.has(r.player) ? false : (seen.add(r.player), true)));
     }
     if (st.tab === 'top20' || st.tab === 'top20p') { rows = rows.slice(0, 20); }
     if (!rows.length) { box.appendChild(mk('p', 'pp-msg', 'No picks match these filters.')); return; }
-    box.appendChild(mk('div', 'pp-cnt', Math.min(st.tab === 'pop' ? st.shown : 20, rows.length) + ' of ' + rows.length + ' picks · best first · tap a card'));
+    box.appendChild(mk('div', 'pp-cnt', Math.min(st.tab === 'pop' ? st.shown : 20, rows.length) + ' of ' + rows.length + ' picks · ' + (st.tab === 'top20' || st.tab === 'top20p' ? 'biggest gap to the line first' : 'best first') + ' · tap a card'));
     rows.slice(0, st.shown).forEach((r, i) => box.appendChild(buildCard(r, i + 1)));
     if (rows.length > st.shown) {
       const m = mk('button', 'pp-more-btn', 'Show 50 more');

@@ -143,7 +143,7 @@ for b in R['board']:
         pres=[(sum(1 for tg_ in last10 if i in tg_[1])/len(last10) if last10 else 1) for i in mates]
         wts=[x*(0.5+0.5*p) for x,p in zip(wts,pres)]
         eff=sum(wts);eff=1+1.6*(eff-1) if eff>1 else eff
-        liftp=min(LIFT.get(stat,0.05)*eff,0.35)
+        liftp=min(LIFT.get(stat,0.05)*eff*0.67,0.35)  # v8: injury lift cut by a third (Dec 15: star-out picks came in 1.1 under projection)
         liftb=base*ofac*pfac*liftp
         use=w*delta+(1-w)*max(rule,liftb)
         flags.append('Teammate out: %s %s out tonight, so %s role may change'%(mj,'is' if len(mates)==1 else 'are','his' if len(mates)==1 else 'his'))
@@ -152,6 +152,7 @@ for b in R['board']:
         if nstar:flags.append('Star teammate out: %d rotation star%s (26+ min) out, volume lift +%d%% built in'%(nstar,'' if nstar==1 else 's',round(liftp*100)))
         if nw<3:flags.append('Small split: only %d game%s without %s, too few to trust'%(nw,'' if nw==1 else 's',mj))
     proj=base*ofac*pfac+use
+    if stat in ('Fantasy Score','FG Attempted'):proj=line+(proj-line)*0.75  # v8: these ran high on Dec 15
     sdv=max(sd(v[:20]),0.7);fl=math.floor(line)
     if proj<6 and stat in('Steals','Blocked Shots','Blks+Stls','Turnovers','3-PT Made','Free Throws Made','Personal Fouls','Two Pointers Made'):pM=1-pois(max(proj,0.05),fl)
     else:pM=1-Phi((fl+0.5-proj)/sdv)
