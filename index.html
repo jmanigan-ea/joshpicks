@@ -501,7 +501,7 @@ const dash = (() => {
   dash.loader('props', {
     description: 'Turns each compact row of the file into one object per prop and adds the game label, row key, pull time and last-game-vs-opponent text.',
     fn: ({ answer }) => {
-      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit'];
+      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit','dates'];
       const rows = answer.rows.map((r) => {
         const o = {};
         cols.forEach((c, i) => { o[c] = r[i]; });
@@ -619,7 +619,7 @@ const dash = (() => {
   dash.loader('goblins', {
     description: 'Turns the goblin file into one object per goblin pick, with the same detail fields as the main board plus PrizePicks percent and the gap.',
     fn: ({ answer }) => {
-      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit','pp','gap','std_line'];
+      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit','pp','gap','std_line','dates'];
       const rows = answer.rows.map((r) => {
         const o = {};
         cols.forEach((c, i) => { o[c] = r[i]; });
@@ -929,7 +929,7 @@ const dash = (() => {
     if (!gl.length && r.vs_val !== null && r.vs_val !== undefined) gl.push({ d: r.vs_date, v: Number(r.vs_val) });
     return gl;
   };
-  const miniBars = (r, vs, labels, title) => {
+  const miniBars = (r, vs, labels, title, dts) => {
     const wrap = mk('div', 'pp-gr');
     wrap.appendChild(mk('div', 'pp-gr-t', title));
     const mx = Math.max(r.line, ...vs) * 1.2 || 1;
@@ -945,6 +945,7 @@ const dash = (() => {
     wrap.appendChild(bars);
     const lab = mk('div', 'pp-bvals'); vs.forEach((x) => lab.appendChild(mk('span', '', String(x)))); wrap.appendChild(lab);
     if (labels) { const lo = mk('div', 'pp-bvals pp-bopp'); labels.forEach((x) => lo.appendChild(mk('span', '', x))); wrap.appendChild(lo); }
+    if (dts) { const ld = mk('div', 'pp-bvals pp-bopp'); dts.forEach((x) => ld.appendChild(mk('span', '', x))); wrap.appendChild(ld); }
     return wrap;
   };
   const gauge = (label, pct, text, cls) => {
@@ -1007,7 +1008,8 @@ const dash = (() => {
       sec.appendChild(mk('div', 'pp-sec-h', 'Recent form'));
       const o = (r.opps ? String(r.opps).split(',') : []).slice(0, l10.length).reverse();
       const over = l10.filter((q) => q > r.line).length, under = l10.filter((q) => q < r.line).length;
-      sec.appendChild(miniBars(r, l10, o.length ? o : null, 'Last ' + l10.length + ': ' + over + ' over, ' + under + ' under (green over, red under)'));
+      const dl = (r.dates ? String(r.dates).split(',') : []).slice(0, l10.length).reverse().map((x) => { const p = x.split('-'); return Number(p[0]) + '-' + Number(p[1]); });
+      sec.appendChild(miniBars(r, l10, o.length ? o : null, 'Last ' + l10.length + ': ' + over + ' over, ' + under + ' under (green over, red under)', dl.length ? dl : null));
       md.appendChild(sec);
     }
     // hit rates
