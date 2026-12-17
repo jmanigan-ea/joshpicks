@@ -1469,6 +1469,7 @@ const dash = (() => {
         const v = mk('div', 'pp-vsl'); v.appendChild(document.createTextNode('vs ' + r.opp + ' ')); v.appendChild(mk('span', 'pp-yel', r.tip)); c.appendChild(v);
         const ln = mk('div', 'pp-ln'); ln.appendChild(mk('b', '', 'Over ' + r.line)); ln.appendChild(mk('span', 'pp-st', r.stat)); c.appendChild(ln);
         c.appendChild(mk('div', 'pp-cov', 'Model ' + r.model + '% · PrizePicks ' + r.pp + '% · projection ' + r.proj + (r.std_line === null ? '' : ' · standard line ' + r.std_line)));
+        { const rs = dash.data('results'); if (rs.status === 'ok') { const hit = rs.data.find((x) => x.key === r.player + '|' + r.stat); if (hit) { const won = hit.actual > r.line; c.appendChild(mk('div', 'pp-res ' + (won ? 'pp-rh' : 'pp-rm'), (hit.final ? 'Final ' : 'Live ') + hit.actual + ' · ' + (hit.final && hit.actual === r.line ? 'PUSH' : won ? 'HIT' : 'MISS') + ' (Over ' + r.line + ')')); } } }
         const l10 = r.last10 ? String(r.last10).split(',').map(Number).filter((x) => !isNaN(x)).slice(0, 10) : [];
         const hc = l10.filter((x) => x > r.line).length;
         c.appendChild(mk('div', 'pp-cov' + (l10.length && hc / l10.length >= 0.8 ? ' pp-hot' : ''), (l10.length ? 'Cleared ' + r.line + ' in ' + hc + ' of last ' + l10.length : 'No recent games') + (r.hit_season === null || r.hit_season === undefined ? '' : ' · ' + r.hit_season + '% of ' + r.games + ' games this season')));
