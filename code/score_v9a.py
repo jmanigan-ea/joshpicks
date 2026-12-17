@@ -248,7 +248,7 @@ for b in R['board']:
         hist='Vs %s: %d game%s, averaged %.1f %s, over %g in %d of %d (%s). Show only, not in the projection.'%(opp,len(allv),'' if len(allv)==1 else 's',mean(allv),stat,line,ov,len(allv),'; '.join(parts))
     edge=abs(proj-line)
     rows.append([name,team,opp,tip,stat,line,round(proj,2),side,round(shr*100),round(edge,2),round(edge/max(line,0.1)*100,1),cov(v[:5]),cov(v[:10]),cov(v),len(v),rk,'Low',allflags,','.join(str(int(x)) if float(x).is_integer() else str(x) for x in v[:10]),'%g/%g/%g'%(round(S,1),round(L10,1),round(L5,1)),round(ms),vdate,vval,len(vs),','.join(g['opp'] for g in games[:10]),role,hist,';'.join('%s:%g'%(g['date'][5:],f(g)) for g in vs),json.dumps(ks,separators=(',',':'))])
-json.dump({'asOf':asof,'skipped':['%s (%s)'%(k,'no games yet' if v==0 else '%d game%s this season'%(v,'' if v==1 else 's')) for k,v in sorted(SKIP.items())],'outs':{t:[idname.get(i,'?') for i in l] for t,l in outsBy.items() if any(g['game'] for g in [{'game':1}])},'rows':rows},open(outp,'w'),separators=(',',':'))
+json.dump({'asOf':asof,'skipped':['%s (%s)'%(k,'no games yet' if v==0 else '%d game%s this season'%(v,'' if v==1 else 's')) for k,v in sorted(SKIP.items())],'outs':{t:[idname.get(i,'?') for i in l] for t,l in outsBy.items() if t in {fx(g['home']) for g in GM}|{fx(g['away']) for g in GM}},'rows':rows},open(outp,'w'),separators=(',',':'))
 # games
 gl=[]
 for g in GM:
