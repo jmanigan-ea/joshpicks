@@ -525,7 +525,7 @@ const dash = (() => {
       const rows = answer.rows.map((r) => {
         const o = {};
         cols.forEach((c, i) => { o[c] = r[i]; });
-        o.sav = (() => { const v = o.savs || (answer.pavg || {})[o.player]; if (v === undefined || v === null || v === '') return null; const a = String(v).replace(/[\[\]\s]/g, '').split(',').map(Number); return a.length >= 5 && a.slice(0, 5).every((x) => isFinite(x)) ? a : null; })();
+        o.sav = o.savs || (answer.pavg || {})[o.player] || '';
         o.game = [o.team, o.opp].sort().join(' / ');
         o.matchup = o.team + ' vs ' + o.opp + ' · ' + o.tip;
         o.id = o.player + '|' + o.stat + '|' + o.line;
@@ -1252,10 +1252,12 @@ const dash = (() => {
     return r.sav || PAVM.get(r.player) || null;
   };
   const addSav = (hd, r) => {
-    const a = savOf(r);
-    if (!a) return;
+    const raw = savOf(r);
+    if (!raw) return;
+    const a = String(raw).replace(/[\[\]\s]/g, '').split(',').map(Number);
+    if (a.length < 5 || !a.slice(0, 5).every((x) => isFinite(x))) return;
     const b = mk('div', 'pp-svr');
-    SAVL.forEach((l, i) => { const c1 = mk('div', '', Number(a[i]).toFixed(1)); c1.appendChild(mk('i', '', l)); b.appendChild(c1); });
+    SAVL.forEach((l, i) => { const c1 = mk('div', '', a[i].toFixed(1)); c1.appendChild(mk('i', '', l)); b.appendChild(c1); });
     hd.appendChild(b);
   };
   const buildCard = (r, rank) => {
