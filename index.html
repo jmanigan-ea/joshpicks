@@ -59,8 +59,9 @@
   .pp-r-Low .pp-cf { color: var(--mute); }
   .pp-tp { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); z-index: 1; font-size: 12.5px; font-weight: 800; padding: 3px 12px; border-radius: 999px; color: #ffffff; white-space: nowrap; }
   .pp-nm { margin-top: 12px; padding: 0 8px; text-align: center; font-size: 17px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pp-sv { position: absolute; right: 8px; top: 32px; text-align: left; font-size: 10px; line-height: 11px; color: #d4d7e5; font-weight: 700; pointer-events: none; font-variant-numeric: tabular-nums; }
-  .pp-sv i { font-style: normal; color: var(--mute); font-weight: 600; margin-left: 3px; font-size: 8.5px; letter-spacing: .03em; }
+  .pp-svr { display: flex; gap: 8px; margin-left: auto; margin-right: 6px; text-align: center; }
+  .pp-svr div { display: flex; flex-direction: column; font-size: 14px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .pp-svr i { font-style: normal; font-size: 9px; font-weight: 700; color: var(--mute); letter-spacing: .04em; margin-top: 2px; }
   .pp-vsl { text-align: center; font-size: 13px; color: var(--mute); margin-top: 4px; }
   .pp-ln { text-align: center; margin: 8px 0 12px; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
   .pp-ln b { font-size: 30px; font-weight: 800; line-height: 1; }
@@ -1041,6 +1042,7 @@ const dash = (() => {
     tt.appendChild(mk('div', 'pp-md-t', r.player));
     tt.appendChild(mk('div', 'pp-md-s', r.team + ' vs ' + r.opp + ' · ' + r.tip + ' CT'));
     hd.appendChild(tt);
+    addSav(hd, r);
     const x = mk('button', 'pp-md-x', '×'); x.onclick = close; hd.appendChild(x);
     md.appendChild(hd);
     const pk = mk('div', 'pp-pk-row');
@@ -1245,13 +1247,16 @@ const dash = (() => {
   };
   const SAVL = ['PTS', 'REB', 'AST', 'FGA', 'MIN'];
   let PAVM = null;
-  const addSav = (h, r) => {
+  const savOf = (r) => {
     if (!PAVM) { PAVM = new Map(); const d = dash.data('props'); if (d.status === 'ok') d.data.forEach((x) => { if (x.sav) PAVM.set(x.player, x.sav); }); }
-    const a = r.sav || PAVM.get(r.player);
+    return r.sav || PAVM.get(r.player) || null;
+  };
+  const addSav = (hd, r) => {
+    const a = savOf(r);
     if (!a) return;
-    const b = mk('div', 'pp-sv');
-    SAVL.forEach((l, i) => { const ln = mk('div', '', String(a[i])); ln.appendChild(mk('i', '', l)); b.appendChild(ln); });
-    h.appendChild(b);
+    const b = mk('div', 'pp-svr');
+    SAVL.forEach((l, i) => { const c1 = mk('div', '', String(Number(a[i]).toFixed(1))); c1.appendChild(mk('i', '', l)); b.appendChild(c1); });
+    hd.appendChild(b);
   };
   const buildCard = (r, rank) => {
     const c = mk('div', 'pp-card pp-r-' + r.conf);
@@ -1265,7 +1270,6 @@ const dash = (() => {
     const tp = mk('span', 'pp-tp', r.team);
     tp.style.background = teamBg(r.team);
     h.appendChild(tp);
-    addSav(h, r);
     c.appendChild(h);
     c.style.position = 'relative';
     const star = mk('button', 'pp-star' + (st.stars.has(sk(r)) ? ' pp-on' : ''), st.stars.has(sk(r)) ? '★' : '☆');
@@ -1478,7 +1482,6 @@ const dash = (() => {
         h.appendChild(mk('span', 'pp-cf', r.conf + ' · ' + (r.gap > 0 ? '+' : '') + r.gap + ' pts'));
         const av = mk('span', 'pp-av', initials(r.player)); av.style.background = teamBg(r.team); h.appendChild(av);
         const tp = mk('span', 'pp-tp', r.team); tp.style.background = teamBg(r.team); h.appendChild(tp);
-        addSav(h, r);
         c.appendChild(h);
         c.appendChild(mk('div', 'pp-nm', r.player));
         const v = mk('div', 'pp-vsl'); v.appendChild(document.createTextNode('vs ' + r.opp + ' ')); v.appendChild(mk('span', 'pp-yel', r.tip)); c.appendChild(v);
