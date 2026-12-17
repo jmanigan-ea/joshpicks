@@ -521,11 +521,11 @@ const dash = (() => {
   dash.loader('props', {
     description: 'Turns each compact row of the file into one object per prop and adds the game label, row key, pull time and last-game-vs-opponent text.',
     fn: ({ answer }) => {
-      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit','dates'];
+      const cols = ['player','team','opp','tip','stat','line','proj','side','prob','edge','edge_pct','hit5','hit10','hit_season','games','opp_rank','conf','flags','last10','avgs','minutes','vs_date','vs_val','vs_n','opps','role','hist','vs_games','keysplit','dates','savs'];
       const rows = answer.rows.map((r) => {
         const o = {};
         cols.forEach((c, i) => { o[c] = r[i]; });
-        o.sav = (() => { const v = (answer.pavg || {})[o.player]; if (v === undefined || v === null) return null; const a = String(v).replace(/[\[\]\s]/g, '').split(',').map(Number); return a.length >= 5 && a.slice(0, 5).every((x) => isFinite(x)) ? a : null; })();
+        o.sav = (() => { const v = o.savs || (answer.pavg || {})[o.player]; if (v === undefined || v === null || v === '') return null; const a = String(v).replace(/[\[\]\s]/g, '').split(',').map(Number); return a.length >= 5 && a.slice(0, 5).every((x) => isFinite(x)) ? a : null; })();
         o.game = [o.team, o.opp].sort().join(' / ');
         o.matchup = o.team + ' vs ' + o.opp + ' · ' + o.tip;
         o.id = o.player + '|' + o.stat + '|' + o.line;
