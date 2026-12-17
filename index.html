@@ -92,6 +92,14 @@
   .pp-md-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .pp-md-t { font-size: 20px; font-weight: 800; color: #ffffff; }
   .pp-md-x { font: inherit; font-size: 24px; line-height: 1; color: #ffffff; background: var(--pill); border: 0; border-radius: 999px; width: 34px; height: 34px; cursor: pointer; }
+  .pp-newsb { font-size: 11px; font-weight: 700; color: #93c5fd; margin: 2px 0 0; }
+  .pp-news { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(147,197,253,0.08); border: 1px solid rgba(147,197,253,0.25); }
+  .pp-news-h { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #93c5fd; margin-bottom: 6px; }
+  .pp-news-i { font-size: 12.5px; line-height: 1.45; color: #d4d7e5; margin-top: 6px; }
+  .pp-news-i b { color: #fff; }
+  .pp-news-t { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,0.35); margin-right: 6px; }
+  .pp-news-i a { color: #93c5fd; text-decoration: none; margin-left: 4px; }
+  .pp-news-f { font-size: 10.5px; color: var(--mute); margin-top: 8px; }
   .pp-md-n { font-size: 12px; color: var(--mute); margin-top: 10px; line-height: 1.4; }
   .pp-hg { display: grid; grid-template-columns: 1.1fr 1.3fr .7fr repeat(4, .55fr); gap: 6px; align-items: center; padding: 8px 4px; border-top: 1px solid var(--line); font-size: 13px; color: #d4d7e5; text-align: center; }
   .pp-hg-hd { border-top: 0; font-size: 11px; color: var(--mute); text-transform: uppercase; }
@@ -483,7 +491,7 @@
 // Standalone runtime: stands in for the claude.ai artifact "dash" API so the same page code runs on any static host.
 const dash = (() => {
   const loaders = {}, calcs = {}, draws = {}, cache = {};
-  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json', demons: 'data/demons.json', favlog: 'data/favlog.json', injuries: 'data/injuries.json' };
+  const FILES = { props: 'data/props.json', slate: 'data/props.json', graded: 'data/graded.json', suggested: 'data/suggested.json', games: 'data/games.json', results: 'data/results.json', h2h: 'data/h2h.json', goblins: 'data/goblins.json', demons: 'data/demons.json', favlog: 'data/favlog.json', injuries: 'data/injuries.json', news: 'data/news.json' };
   const run = (n) => { const f = draws[n]; if (!f) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { f(el); } catch (e) { console.error('draw ' + n, e); } }); };
   const api = {
     loader(n, o) { loaders[n] = o; },
@@ -697,6 +705,15 @@ const dash = (() => {
         { label: 'Model', value: 'Same model as the main board, always More; model percent is shrunk halfway toward 50%' },
         { label: 'PrizePicks percent', value: 'PrizePicks published probability for More at that demon line. Demon payouts are not published, so this is a value gap, not a true edge.' }
       ] };
+    }
+  });
+
+  dash.loader('news', {
+    description: 'Turns the news file into one object per note (team, player, tag, text, link, date).',
+    fn: ({ answer }) => {
+      const cols = ['team','player','tag','text','url','date'];
+      const rows = answer.rows.map((r) => { const o = {}; cols.forEach((c, i) => { o[c] = r[i]; }); return o; });
+      return { columns: cols, rows: rows, meta: [{ label: 'Source', value: 'ESPN team news feeds and article text, gathered each time lines are pulled. Context only, not part of the model.' }] };
     }
   });
 
@@ -1056,6 +1073,7 @@ const dash = (() => {
     pk.appendChild(mk('span', 'pp-pk-s ' + (more ? 'pp-up' : 'pp-dn'), (more ? '↑ More ' : '↓ Less ') + r.line + ' ' + r.stat));
     pk.appendChild(mk('span', 'pp-ar-c pp-c-' + r.conf, cfTxt(r)));
     md.appendChild(pk);
+    addNews(md, r);
     if (r.pp !== null && r.pp !== undefined) md.appendChild(mk('div', 'pp-md-n', ((r.tier === 'D' ? 'Demon' : 'Goblin') + ' line. Model ') + r.model + '% vs PrizePicks ' + r.pp + '% (gap ' + (r.gap > 0 ? '+' : '') + r.gap + ')' + (r.std_line !== null && r.std_line !== undefined ? ' · standard line ' + r.std_line : '')));
     {
       const pool = [];
@@ -1252,6 +1270,30 @@ const dash = (() => {
     if (!INJM) { INJM = new Map(); const d = dash.data('injuries'); if (d.status === 'ok') d.data.forEach((x) => INJM.set(x.player, x)); }
     return INJM.get(r.player) || null;
   };
+  let NEWSM = null;
+  const newsOf = (r) => {
+    if (!NEWSM) { NEWSM = []; const d = dash.data('news'); if (d.status === 'ok') d.data.forEach((x) => NEWSM.push(x)); }
+    const mine = NEWSM.filter((x) => x.team === r.team);
+    mine.sort((a, b) => (b.player === r.player ? 1 : 0) - (a.player === r.player ? 1 : 0));
+    return mine;
+  };
+  const hasNews = (r) => newsOf(r).some((x) => x.player === r.player || !x.player);
+  const addNews = (md, r) => {
+    const items = newsOf(r).slice(0, 4);
+    if (!items.length) return;
+    const box = mk('div', 'pp-news');
+    box.appendChild(mk('div', 'pp-news-h', 'NEWS AND CONTEXT (NOT IN THE MODEL)'));
+    items.forEach((x) => {
+      const it = mk('div', 'pp-news-i');
+      it.appendChild(mk('span', 'pp-news-t', x.tag));
+      if (x.player) it.appendChild(mk('b', '', x.player + ': ')); else it.appendChild(mk('b', '', x.team + ': '));
+      it.appendChild(document.createTextNode(x.text));
+      if (x.url) { const a = mk('a', '', 'Source'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; it.appendChild(a); }
+      box.appendChild(it);
+    });
+    box.appendChild(mk('div', 'pp-news-f', 'From ESPN, as of the last pull. Check team reports before tip.'));
+    md.appendChild(box);
+  };
   const SAVL = ['PTS', 'REB', 'AST', 'FGA', 'MIN'];
   let PAVM = null;
   const savOf = (r) => {
@@ -1295,6 +1337,7 @@ const dash = (() => {
     c.appendChild(star);
     c.appendChild(mk('div', 'pp-nm', r.player));
     { const ic = injChange(r); if (ic) c.appendChild(mk('div', 'pp-alert', '⚠ Status changed: ' + ic.was + ' to ' + ic.now)); }
+    if (hasNews(r)) c.appendChild(mk('div', 'pp-newsb', '📰 News'));
     const v = mk('div', 'pp-vsl');
     v.appendChild(document.createTextNode('vs ' + r.opp + ' '));
     v.appendChild(mk('span', 'pp-yel', r.tip));
@@ -1344,7 +1387,7 @@ const dash = (() => {
 
   dash.draw('pickGrid', (box) => {
     box.replaceChildren();
-    LCM = null; INJM = null;
+    LCM = null; INJM = null; NEWSM = null;
     const g = dash.data('props');
     if (g.status === 'loading') { box.appendChild(mk('p', 'pp-msg', 'Loading picks…')); return; }
     if (g.status === 'error') { box.appendChild(mk('p', 'pp-msg', 'The props file did not load.')); return; }
