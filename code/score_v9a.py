@@ -14,8 +14,11 @@ name2id={};id2team={}
 for a in R['ro']:
     name2id[nm(a[1])]=a[0];id2team[a[0]]=fx(a[2])
 K=['min','fgm','fga','tpm','tpa','ftm','fta','reb','ast','blk','stl','pf','to','pts','oreb']
+LASTL={}
 for eid,dt,teams,rows in R['g']:
     date=dt[:10]
+    ldate=(datetime.datetime.fromisoformat(dt.replace('Z','+00:00'))-datetime.timedelta(hours=6)).date().isoformat()
+    for _t in teams:LASTL[fx(_t)]=max(LASTL.get(fx(_t),''),ldate)
     tot={}
     for r in rows:
         t=fx(r[2]);d=tot.setdefault(t,collections.Counter())
@@ -87,7 +90,7 @@ last={};
 for t,gs in tgames.items():
     last[t]=max(g[0] for g in gs)
 def rest(t):
-    return max((D-datetime.date.fromisoformat(last[t])).days-1,0)
+    return max((D-datetime.date.fromisoformat(LASTL.get(t,last[t]))).days-1,0)
 def net(t):
     s=T[t];return round((s['own']['pts']-s['alw']['pts'])/s['poss']*100,1)
 # rank of opponent allowed (1 = allows most)
