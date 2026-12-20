@@ -84,7 +84,8 @@ for n,v in inj.items():
     team=id2team.get(i)
     gs=logs[i]
     recent=(D-datetime.date.fromisoformat(gs[0]['date'])).days<=21
-    if recent and mean([g['min'] for g in gs])>=10 and len(gs)>=3:outsBy[team].append(i)
+    # v10: a long-term Out starter still counts (his games missed are the 'without' sample); no 21-day rule
+    if mean([g['min'] for g in gs])>=10 and len(gs)>=3:outsBy[team].append(i)
 # ---- rest & net
 last={};
 for t,gs in tgames.items():
@@ -251,7 +252,16 @@ for b in R['board']:
         hist='Vs %s: %d game%s, averaged %.1f %s, over %g in %d of %d (%s). Show only, not in the projection.'%(opp,len(allv),'' if len(allv)==1 else 's',mean(allv),stat,line,ov,len(allv),'; '.join(parts))
     edge=abs(proj-line)
     rows.append([name,team,opp,tip,stat,line,round(proj,2),side,round(shr*100),round(edge,2),round(edge/max(line,0.1)*100,1),cov(v[:5]),cov(v[:10]),cov(v),len(v),rk,'Low',allflags,','.join(str(int(x)) if float(x).is_integer() else str(x) for x in v[:10]),'%g/%g/%g'%(round(S,1),round(L10,1),round(L5,1)),round(ms),vdate,vval,len(vs),','.join(g['opp'] for g in games[:10]),role,hist,';'.join('%s:%g'%(g['date'][5:],f(g)) for g in vs),json.dumps(ks,separators=(',',':'))])
-json.dump({'asOf':asof,'skipped':['%s (%s)'%(k,'no games yet' if v==0 else '%d game%s this season'%(v,'' if v==1 else 's')) for k,v in sorted(SKIP.items())],'outs':{t:[idname.get(i,'?') for i in l] for t,l in outsBy.items() if t in {fx(g['home']) for g in GM}|{fx(g['away']) for g in GM}},'rows':rows},open(outp,'w'),separators=(',',':'))
+# v10: injury report lists every Out player on tonight's teams (model-counted first, then others incl. no games this season)
+TAB={'Hawks':'ATL','Celtics':'BOS','Nets':'BKN','Hornets':'CHA','Bulls':'CHI','Cavaliers':'CLE','Mavericks':'DAL','Nuggets':'DEN','Pistons':'DET','Warriors':'GSW','Rockets':'HOU','Pacers':'IND','Clippers':'LAC','Lakers':'LAL','Grizzlies':'MEM','Heat':'MIA','Bucks':'MIL','Timberwolves':'MIN','Pelicans':'NOP','Knicks':'NYK','Thunder':'OKC','Magic':'ORL','76ers':'PHI','Suns':'PHX','Trail Blazers':'POR','Kings':'SAC','Spurs':'SAS','Raptors':'TOR','Jazz':'UTA','Wizards':'WAS'}
+_tt={fx(g['home']) for g in GM}|{fx(g['away']) for g in GM}
+OUTS_ALL={t:[idname.get(i,'?') for i in l] for t,l in outsBy.items() if t in _tt}
+_have={n for l in OUTS_ALL.values() for n in l}
+for _n,_tn,_st,_cm,_iid in R['inj']:
+    if _st!='Out' or _n in _have:continue
+    _ab=next((v for k,v in TAB.items() if _tn.endswith(k)),None)
+    if _ab in _tt:OUTS_ALL.setdefault(_ab,[]).append(_n);_have.add(_n)
+json.dump({'asOf':asof,'skipped':['%s (%s)'%(k,'no games yet' if v==0 else '%d game%s this season'%(v,'' if v==1 else 's')) for k,v in sorted(SKIP.items())],'outs':OUTS_ALL,'rows':rows},open(outp,'w'),separators=(',',':'))
 # games
 gl=[]
 for g in GM:

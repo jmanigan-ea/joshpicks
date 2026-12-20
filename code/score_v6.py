@@ -82,7 +82,8 @@ for n,v in inj.items():
     team=id2team.get(i)
     gs=logs[i]
     recent=(D-datetime.date.fromisoformat(gs[0]['date'])).days<=21
-    if recent and mean([g['min'] for g in gs])>=10 and len(gs)>=3:outsBy[team].append(i)
+    # v10: a long-term Out starter still counts (his games missed are the 'without' sample); no 21-day rule
+    if mean([g['min'] for g in gs])>=10 and len(gs)>=3:outsBy[team].append(i)
 # ---- rest & net
 last={};
 for t,gs in tgames.items():
