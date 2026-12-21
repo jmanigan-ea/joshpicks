@@ -2,7 +2,7 @@ import json,sys
 src,dst=sys.argv[1],sys.argv[2]
 GOB=sys.argv[3] if len(sys.argv)>3 else None
 P=json.load(open(src));rows=P['rows']
-bad=['Small split','Large gap','Watch stat','Small sample','Low minutes','Minutes shift','Day-To-Day','Injury report']
+bad=['Small split','Large gap','Watch stat','Small sample','Low minutes','Minutes shift','Day-To-Day','Injury report','New team']
 def ok(r):
     f=r[17]
     if any(b in f for b in bad):return False
