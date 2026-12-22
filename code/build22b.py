@@ -8,6 +8,9 @@ GM=json.load(open('gm22.json'))
 tipof={}
 for g in GM:
     tipof[fx(g['home'])]=g['tipUTC'];tipof[fx(g['away'])]=g['tipUTC']
+# box text order is stl|blk|to|pf; scorer expects blk|stl|pf|to. Swap on ingest (bug fixed Dec 22: Turnovers/PF and Steals/Blocks were swapped for Dec 16+ games)
+def swp(r):
+    r[13],r[14]=r[14],r[13];r[15],r[16]=r[16],r[15];return r
 R=json.load(open('/home/claude/pp6/raw17s.json'))
 # ---- add Dec 17 games
 cur=None;games=[]
@@ -17,7 +20,7 @@ for ln in open('box17.txt'):
         eid,dt=ln[1:].split('|');cur=[eid,dt,[],[]];games.append(cur);continue
     if ln.startswith('DUNKS|'):continue
     f=ln.split('|');row=[f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:]))
-    cur[3].append(row)
+    cur[3].append(swp(row))
 for g in games:
     g[2]=sorted({r[2] for r in g[3]});R['g'].append(g)
 # ---- Dec 16 slate: player rows were missing (team totals only). Merge them in.
@@ -28,7 +31,7 @@ for ln in open('box16.txt'):
     if ln.startswith('DUNKS|'):
         for k,v in json.loads(ln[6:]).items():D16[k+'|'+cur]=v
         continue
-    f=ln.split('|');B16[cur].append([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:])))
+    f=ln.split('|');B16[cur].append(swp([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:]))))
 nfix=0
 for g in R['g']:
     if g[0] in B16:
@@ -52,7 +55,7 @@ for ln in open('box18.txt'):
     if ln.startswith('DUNKS|'):
         for k,v in json.loads(ln[6:]).items():D18[k+'|'+cur[0]]=v
         continue
-    f=ln.split('|');cur[3].append([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:])))
+    f=ln.split('|');cur[3].append(swp([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:]))))
 for g in g18:
     g[2]=sorted({r[2] for r in g[3]})
 assert len(g18)==12 and not any(g[0] in {x[0] for x in R['g']} for g in g18)
@@ -65,7 +68,7 @@ for ln in open('box19.txt'):
     if ln.startswith('DUNKS|'):
         for k,v in json.loads(ln[6:]).items():D19[k+'|'+cur[0]]=v
         continue
-    f=ln.split('|');cur[3].append([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:])))
+    f=ln.split('|');cur[3].append(swp([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:]))))
 for g in g19:
     g[2]=sorted({r[2] for r in g[3]})
 assert len(g19)==4 and not any(g[0] in {x[0] for x in R['g']} for g in g19)
@@ -78,7 +81,7 @@ for ln in open('box20.txt'):
     if ln.startswith('DUNKS|'):
         for k,v in json.loads(ln[6:]).items():D20[k+'|'+cur[0]]=v
         continue
-    f=ln.split('|');cur[3].append([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:])))
+    f=ln.split('|');cur[3].append(swp([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:]))))
 for g in g20:
     for r in g[3]:r[2]=FIX.get(r[2],r[2])
     g[2]=sorted({r[2] for r in g[3]})
@@ -92,7 +95,7 @@ for ln in open('box21.txt'):
     if ln.startswith('DUNKS|'):
         for k,v in json.loads(ln[6:]).items():D21[k+'|'+cur[0]]=v
         continue
-    f=ln.split('|');cur[3].append([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:])))
+    f=ln.split('|');cur[3].append(swp([f[0],f[1],f[2],int(f[3])]+list(map(int,f[4:]))))
 for g in g21:
     for r in g[3]:r[2]=FIX.get(r[2],r[2])
     g[2]=sorted({r[2] for r in g[3]})
