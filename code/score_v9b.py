@@ -184,6 +184,12 @@ for b in R['board']:
             flags.append('Returning: %s is back after missing %d of the last %d team games. Only %d of his %d games were with him, so the projection is cut from %.1f to %.1f for his return'%(idname.get(r_id,'?'),l10m,min(10,len(tgl)),nR,len(games),base,est))
             base=est
     proj=base*ofac*pfac+use
+    # v14: matchup history blended into the projection. gap = his average vs tonight's opponent this season minus his season average, shrunk by n/(n+4), half weight, capped at 10% of projection
+    vs0=[g for g in games if g['opp']==opp]
+    mm=0.0
+    if vs0:
+        n0=len(vs0);mm=0.5*(mean([f(g) for g in vs0])-S)*n0/(n0+4);cp=0.10*abs(proj);mm=max(-cp,min(cp,mm))
+        proj+=mm
     if stat in ('Fantasy Score','FG Attempted'):proj=line+(proj-line)*0.75  # v8: these ran high on Dec 15
     sdv=max(sd(v[:20]),0.7);fl=math.floor(line)
     if proj<6 and stat in('Steals','Blocked Shots','Blks+Stls','Turnovers','3-PT Made','Free Throws Made','Personal Fouls','Two Pointers Made'):pM=1-pois(max(proj,0.05),fl)
@@ -251,7 +257,7 @@ for b in R['board']:
         parts=[]
         for k,l in((0,'this season'),(2026,'last season'),(2025,'2 seasons ago')):
             if byS[k]:parts.append('%s %s'%(l,', '.join(('%g'%x) for x in byS[k])))
-        hist='Vs %s: %d game%s, averaged %.1f %s, over %g in %d of %d (%s). Show only, not in the projection.'%(opp,len(allv),'' if len(allv)==1 else 's',mean(allv),stat,line,ov,len(allv),'; '.join(parts))
+        hist='Vs %s: %d game%s, averaged %.1f %s, over %g in %d of %d (%s). Blended into the projection (%+.1f).'%(opp,len(allv),'' if len(allv)==1 else 's',mean(allv),stat,line,ov,len(allv),'; '.join(parts),mm)
     edge=abs(proj-line)
     rows.append([name,team,opp,tip,stat,line,round(proj,2),side,round(shr*100),round(edge,2),round(edge/max(line,0.1)*100,1),cov(v[:5]),cov(v[:10]),cov(v),len(v),rk,'Low',allflags,','.join(str(int(x)) if float(x).is_integer() else str(x) for x in v[:10]),'%g/%g/%g'%(round(S,1),round(L10,1),round(L5,1)),round(ms),vdate,vval,len(vs),','.join(g['opp'] for g in games[:10]),role,hist,';'.join('%s:%g'%(g['date'][5:],f(g)) for g in vs),json.dumps(ks,separators=(',',':'))])
 # v10: injury report lists every Out player on tonight's teams (model-counted first, then others incl. no games this season)
