@@ -1,0 +1,182 @@
+A|2026-12-31T00:45:37.810Z
+G|401910222|CHI|BOS|2026-12-31T01:00Z
+G|401910223|PHX|PHI|2026-12-31T02:00Z
+G|401910224|UTAH|NY|2026-12-31T02:00Z
+G|401910225|GS|HOU|2026-12-31T03:00Z
+I|Mouhamed Gueye|Atlanta Hawks|Out
+I|Aaron Wiggins|Atlanta Hawks|Out
+I|Jalen Johnson|Atlanta Hawks|Out
+I|Asa Newell|Atlanta Hawks|Out
+I|Henri Veesaar|Atlanta Hawks|Out
+I|Devin Carter|Boston Celtics|Out
+I|Nolan Traore|Brooklyn Nets|Out
+I|Kon Knueppel|Charlotte Hornets|Out
+I|Coby White|Charlotte Hornets|Out
+I|Jalen Smith|Chicago Bulls|Out
+I|Jaylon Tyson|Cleveland Cavaliers|Out
+I|Nae'Qwan Tomlin|Cleveland Cavaliers|Out
+I|Dereck Lively II|Dallas Mavericks|Out
+I|Cooper Flagg|Dallas Mavericks|Day-To-Day
+I|Tobi Lawal|Dallas Mavericks|Out
+I|P.J. Washington|Dallas Mavericks|Out
+I|Kyrie Irving|Dallas Mavericks|Out
+I|Jett Howard|Dallas Mavericks|Out
+I|Rui Hachimura|Denver Nuggets|Out
+I|Derrick Jones Jr.|Denver Nuggets|Out
+I|Trevon Brazile|Denver Nuggets|Out
+I|Spencer Jones|Denver Nuggets|Out
+I|Ugonna Onyenso|Detroit Pistons|Day-To-Day
+I|John Collins|Detroit Pistons|Out
+I|Taurean Prince|Detroit Pistons|Out
+I|Cade Cunningham|Detroit Pistons|Out
+I|Gary Payton II|Golden State Warriors|Out
+I|Will Richard|Golden State Warriors|Day-To-Day
+I|De'Anthony Melton|Golden State Warriors|Out
+I|Stephen Curry|Golden State Warriors|Out
+I|Anthony Davis|Golden State Warriors|Out
+I|Jimmy Butler III|Golden State Warriors|Out
+I|Tari Eason|Houston Rockets|Day-To-Day
+I|Fred VanVleet|Houston Rockets|Out
+I|Alperen Sengun|Houston Rockets|Day-To-Day
+I|Kevin Durant|Houston Rockets|Out
+I|Julian Phillips|Houston Rockets|Day-To-Day
+I|Tyrese Haliburton|Indiana Pacers|Out
+I|Quenton Jackson|Indiana Pacers|Out
+I|Ben Sheppard|Indiana Pacers|Out
+I|Baba Miller|LA Clippers|Day-To-Day
+I|Keaton Wagler|LA Clippers|Day-To-Day
+I|Darius Garland|LA Clippers|Out
+I|Bradley Beal|LA Clippers|Out
+I|Jordan Miller|LA Clippers|Out
+I|Cameron Carr|Los Angeles Lakers|Day-To-Day
+I|Kris Murray|Memphis Grizzlies|Day-To-Day
+I|Quinten Post|Memphis Grizzlies|Out
+I|Karim Lopez|Memphis Grizzlies|Out
+I|Lawson Lovering|Memphis Grizzlies|Day-To-Day
+I|Ty Jerome|Memphis Grizzlies|Out
+I|GG Jackson|Memphis Grizzlies|Out
+I|Richie Saunders|Memphis Grizzlies|Out
+I|Ryan Rollins|Milwaukee Bucks|Out
+I|Kyle Kuzma|Milwaukee Bucks|Out
+I|Jaime Jaquez Jr.|Milwaukee Bucks|Out
+I|Myles Turner|Milwaukee Bucks|Out
+I|Jaylen Clark|Minnesota Timberwolves|Out
+I|Bones Hyland|Minnesota Timberwolves|Out
+I|Jonathan Kuminga|Minnesota Timberwolves|Out
+I|Joan Beringer|Minnesota Timberwolves|Out
+I|Terrence Shannon Jr.|Minnesota Timberwolves|Out
+I|Anthony Edwards|Minnesota Timberwolves|Out
+I|Michael Porter Jr.|New Orleans Pelicans|Out
+I|Saddiq Bey|New Orleans Pelicans|Out
+I|Mohamed Diawara|New York Knicks|Out
+I|Miles McBride|New York Knicks|Out
+I|Tyler Nickel|New York Knicks|Day-To-Day
+I|Chet Holmgren|Oklahoma City Thunder|Out
+I|Ajay Mitchell|Oklahoma City Thunder|Out
+I|Jalen Williams|Oklahoma City Thunder|Out
+I|Thomas Sorber|Oklahoma City Thunder|Out
+I|Cason Wallace|Oklahoma City Thunder|Out
+I|Franz Wagner|Orlando Magic|Out
+I|Noah Penda|Orlando Magic|Out
+I|Jonathan Isaac|Orlando Magic|Out
+I|Paolo Banchero|Orlando Magic|Out
+I|Goga Bitadze|Orlando Magic|Out
+I|Izaiyah Nelson|Orlando Magic|Out
+I|Joel Embiid|Philadelphia 76ers|Out
+I|LeBron James|Philadelphia 76ers|Out
+I|Ariel Hukporti|Philadelphia 76ers|Out
+I|Koa Peat|Phoenix Suns|Out
+I|Dillon Brooks|Phoenix Suns|Out
+I|Mark Williams|Phoenix Suns|Out
+I|Chris Youngblood|Portland Trail Blazers|Day-To-Day
+I|Vit Krejci|Portland Trail Blazers|Out
+I|Shaedon Sharpe|Portland Trail Blazers|Out
+I|Gabe Vincent|Sacramento Kings|Day-To-Day
+I|Leaky Black|Sacramento Kings|Out
+I|Keegan Murray|Sacramento Kings|Out
+I|Ben Simmons|Sacramento Kings|Out
+I|Jayden Quaintance|San Antonio Spurs|Out
+I|Keldon Johnson|San Antonio Spurs|Out
+I|Maliq Brown|San Antonio Spurs|Day-To-Day
+I|De'Aaron Fox|San Antonio Spurs|Out
+I|Immanuel Quickley|Toronto Raptors|Out
+I|Scottie Barnes|Toronto Raptors|Out
+I|Trayce Jackson-Davis|Toronto Raptors|Out
+I|Kawhi Leonard|Toronto Raptors|Out
+I|Jaxson Hayes|Utah Jazz|Day-To-Day
+I|Jusuf Nurkic|Utah Jazz|Out
+I|Josh Green|Utah Jazz|Out
+I|Darryn Peterson|Utah Jazz|Out
+I|Draymond Green|Washington Wizards|Out
+I|Will Riley|Washington Wizards|Out
+I|Kyshawn George|Washington Wizards|Out
+I|Felix Okpara|Washington Wizards|Day-To-Day
+I|Kristaps Porzingis|Washington Wizards|Out
+I|Moses Moody|Washington Wizards|Out
+I|Tristan Vukcevic|Washington Wizards|Out
+I|Justin Champagnie|Washington Wizards|Out
+I|Jamir Watkins|Washington Wizards|Out
+P|Josh Hart|NYK|UTA|12-31T02:00|h0.5g77 g9.5g78 a9.5d46 f9.5g82 f14.5 b5.5g73 d15.5g84 d19.5g61 d21.5 e16.5 b7.5d45 e14.5g61 c5.5d46 c3.5g77 c4.5g60 a4.5g83 a8.5 a5.5g77 d22.5d47 a7.5g59 b6.5g58 b4.5g83 b7 c5 g11.5g59 g12.5 n1.5g56 j3.5d46 m1.5 p0.5g73 t2.5g60 f12.5g61 g10.5g71 e15.5g55 r1.5d46 k7.5 d20.5g56 f13.5g54 i4 e10.5g84
+P|Karl-Anthony Towns|NYK|UTA|12-31T02:00|b9.5g83 g14.5g68 f19.5g76 f24.5 c3.5 b13.5d45 h0.5g80 h1.5 a19.5g58 a21 e33.5 e29.5g70 g16.5 a14.5g81 d34.5g65 d39.5d45 d28.5g84 d37.5 a15.5g79 c2.5g74 x0.5 b10.5g75 b12.5g54 b13 e25.5g84 g17.5d45 f23.5g56 g15.5g60 d36.5g55 p0.5g61 l4.5d46 r1.5 n5.5g53 m5.5d45 j7.5 f25.5d46 l4 m5 n6 o9.5 i3.5 e32.5g58 r0.5g81 a21.5d47 v3 w10 q0.5g57 g12.5g83 f17.5g84
+P|OG Anunoby|NYK|UTA|12-31T02:00|a14.5g58 h1.5g65 d24.5d46 b3.5g78 e19.5g59 a15.5 e21.5 c1.5g61 f17.5 f14.5g71 d19.5g71 g7.5 d22.5g54 d23.5 e14.5g83 g4.5g84 x1.5d45 b4.5g58 a11.5g76 b5 a9.5g85 r1.5g59 l2.5d46 m3.5 t2.5g58 i5.5 p0.5g72 f16.5g59 g6.5g60 j5 n2.5g59 o5 q0.5g58 a16.5d46 g5.5g76 e15.5g80 d16.5g84 f12.5g82
+P|Mikal Bridges|NYK|UTA|12-31T02:00|e14.5g71 g4.5g80 d14.5g85 c1.5g81 d18.5g63 f14.5g69 f18 e18 a9.5g79 a14.5 h1.5g66 d21.5 g6.5 b3.5 c2.5g60 a13.5g55 a11.5g68 v0.5g60 b2.5g69 g5.5g65 r1.5g56 l0.5 k12.5 j5.5 n3.5d46 q0.5d46 p0.5g71 e16.5g59 f18.5d46 f16.5g54 d20.5g53 i6.5 o6 e12.5g82
+P|Jalen Brunson|NYK|UTA|12-31T02:00|b2.5g59 h1.5g66 g9.5 a27.5 f29.5g72 c5.5g63 c6.5 f34.5 e30.5 e29.5g58 e24.5g77 d37.5 d34.5g64 d39.5d45 b1.5g82 a26.5g54 c4.5g79 d36.5g55 v0.5d45 a19.5g84 g7.5g74 p0.5g63 i5.5g56 n7.5 j9.5 o14.5 f35.5d47 k21 i6 l4.5g60 f32.5g59 r0.5g77 l5.5 d28.5g84 g8.5g61 f26.5g82 a21.5g78 e22.5g84 g6.5g84
+P|Landry Shamet|NYK|UTA|12-31T02:00|a4.5g83 f9.5g59 f10.5 e11.5 h1.5g59 e9.5g63 d9.5g75 d13.5 g3.5g55 e10.5g56 b1.5g62 c0.5g82 v0.5 a5.5g77 a8.5g54 c1.5 s0.5 k7 n0.5g63 r0.5g61 t1.5g60 i4.5g60 j3.5d45 d12.5g54 i5.5 f11.5d45 g4 o1.5g54 p0.5 e6.5g82 d7.5g84 e12.5d45 f6.5g79 g2.5g74 f5.5g84 a9.5d47
+P|Jose Alvarado|NYK|UTA|12-31T02:00|a4.5g58 a5 d9.5 h0.5g55 c2.5d46 b1.5g53 o1.5 p0.5 n0.5g56 r0.5g57 s0.5 f4.5g80 e4.5g75 a2.5g75 a3.5g68
+P|Payton Pritchard|BOS|CHI|12-31T01:10|f14.5g80 d23.5 g7.5 v0.5g60 c2.5g84 b1.5g78 h2.5
+P|Mitchell Robinson|BOS|CHI|12-31T01:00|e9.5g71 a3.5g71 r0.5g81 v3.5 w3.5 b6.5
+P|Jayson Tatum|BOS|CHI|12-31T01:10|f34.5 d34.5g78 f29.5g72 v0.5g65 c4.5g80 n6 o12 m7 l5.5 d32.5g84
+P|Paul George|BOS|CHI|12-31T01:00|d26.5 p0.5g80 f21.5 v0.5d46 a17.5g53 a11.5g85 i7
+P|Baylor Scheierman|BOS|CHI|12-31T01:00|d12.5 h0.5g72 b3.5 d7.5g80
+P|Neemias Queta|BOS|CHI|12-31T01:00|d21.5 x1.5d45 a7.5g81 b7.5 g7.5g76 j5 n5 v2.5 w5 a11.5 f14.5d47
+P|Caleb Wilson|CHI|BOS|12-31T01:00|x1.5d46 e15.5 h1.5d45 f9.5g73 a6.5g80
+P|Matas Buzelis|CHI|BOS|12-31T01:00|x0.5 v0.5 g4.5g79 f16.5d46 j4.5 i5.5
+P|Nic Claxton|CHI|BOS|12-31T01:00|x0.5g70 x1.5d46 d17.5 a4.5g84 d14.5g71 m3 d11.5g84
+P|Ace Bailey|UTA|NYK|12-31T02:00|x0.5g70 x1.5d45 d14.5g82 a9.5g77 b3.5g77 h1.5g58 e14.5g75 g7 g4.5g81 a14 b5.5d45 a14.5d46 c1.5 d21.5 f15.5 f9.5g84 f14.5g54 f16.5d45 a12.5g59 a8.5g83 b4.5g59 g6.5g55 c0.5g84 p0.5g61 s1.5 l0.5 k12 i5.5 o6.5 m1.5 g5.5g67 d18.5g64 e17.5g60 j6 q0.5g54 r1.5g54 r0.5g79 v1.5d46 b5 d22.5d45 e19.5 d20.5g53 f10.5g80 e12.5g84
+P|Jaxson Hayes|UTA|NYK|12-31T02:00|x1.5g60 x2.5d45 a4.5g83 b5.5 e13.5g54 e9.5g82 e14.5 b3.5g81 b4.5g67 a7.5g55 a5.5g76 g7.5 f10.5 p0.5d46 d16.5 s0.5g60 t2.5g54 q0.5g61 a8.5 f9.5g56 g4.5g83 d14.5g62 e15.5d46 e12.5g61 r0.5g79 v1.5 w4.5 l1.5d45 r1.5d46 c1.5
+P|Lauri Markkanen|UTA|NYK|12-31T02:00|x0.5d45 e19.5g81 f21.5 h3.5d45 e27.5 h2.5g65 a20.5 a14.5g78 f19.5g62 b5.5g67 f14.5g84 d20.5g84 d24.5g70 d28.5 g7.5g63 g8.5 h1.5g84 b4.5g80 a13.5g82 a18.5g59 c1.5g55 s1.5 p0.5g59 o5 c0.5g85 e25.5g57 f20.5g58 e28.5d46 d27.5g58 g6.5g75 j6.5 i9.5 n2.5g57 r1.5d46 q0.5 r0.5g79 w5 m3.5 d30.5d45 b6.5g54 g5.5g84 e18.5g84
+P|Jaylen Brown|PHI|PHX|12-31T02:00|x0.5d46 e28.5 g9.5 f27.5 d33 b5.5 b3.5g82 f25.5g58 e20.5g84 d34.5d45 d24.5g83 f19.5g83 a24.5d45 c2.5g76 h0.5g77 a23.5 b4.5g69 a17.5g77 a15.5g84 g7.5g75 d31.5g58 e24.5g71 e27.5g56 g6.5g84 a21.5g58 c3.5g54 d29.5g66 f24.5g63 g8.5g63 v0.5g65 w5
+P|VJ Edgecombe|PHI|PHX|12-31T02:00|x0.5g60 x1.5d45 e19.5g60 f20.5 g10.5 d26.5 e21.5 h1.5 d24.5g59 b5.5 c3.5g70 b3.5g80 f14.5g81 e14.5g83 d19.5g82 c4.5 a9.5g84 a16 h0.5g81 a16.5d46 b4.5g65 a11.5g76 g7.5g79 d27.5d46 g8.5g69 q0.5d45 p0.5g80 m1.5g60 p1.5 t2.5g60 f21.5d45 r1.5g64 g9.5g59 v1.5 w4 c4.5 s1.5 a14.5g58 e20.5g54 f19.5g55 e22.5d45 f15.5g80 d20.5g80
+P|Miles Bridges|PHX|PHI|12-31T02:00|x0.5g65 a13.5g70 f14.5g79 d25.5g53 h1.5g56 f19.5 a17 c2.5 c1.5g74 d26.5 d19.5g82 e19.5g72 e23.5 b5.5g62 b4.5g77 a11.5g82 a15.5g58 h0.5g85 p0.5g54 n4.5 i4.5g58 k13 t1.5g60 j6.5 m2.5g60 g8.5g54 g9 g7.5g66 e21.5g62 d23.5g63 m3 o8.5 q0.5d46 i5 b6.5d47 g6.5g80 b6 r0.5g74 f13.5g84 f20.5d46 e24.5d46 e16.5g84 f18.5g53
+P|Yaxel Lendeborg|GSW|HOU|12-31T03:00|x0.5 c3.5g76 f24.5d46 g9.5g75 g11.5 e19.5g78 e23.5g58 h0.5g81 h1.5 f19.5g73 d28.5g58 f23.5 a18.5 d24.5g78 d30.5 a14.5g74 a19.5d46 b5.5g63 e25 b4.5g79 a17.5g56 p0.5g65 o10.5 i5.5d46 s2.5g59 r1.5 b6.5 l2.5g56 g10.5g62 l3 m4 j7 k16 i5 q0.5 f22.5g56 c4.5g56 r0.5g84 v2.5d46 w4.5 c5 d29.5g54 a12.5g84
+P|Jabari Smith Jr.|HOU|GSW|12-31T03:00|x0.5 e19.5g67 b5.5g60 h1.5g62 a9.5g85 a15.5 b6.5 e21.5g55 e22.5 b4.5g77 a14.5g58 d22.5g62 p0.5g56 f18 d24.5 a11.5g76 q0.5g60 o6.5 r1.5d46 j5 r0.5g78 i6 d23.5g56 d19.5g76 f14.5g72 g8
+P|Patrick Williams|CHI|BOS|12-31T01:10|v0.5
+P|Tre Jones|CHI|BOS|12-31T01:00|v0.5g60 d17.5 f14.5 a9.5g55 a10.5
+P|Brice Sensabaugh|UTA|NYK|12-31T02:00|v0.5 h0.5g77 h1.5d45 a4.5g75 a7.5 a6.5g59 a3.5g80 e11.5 d13.5 f9.5 c1.5g53 b2.5g54 e9.5g60 o2.5 s0.5g60 r0.5g57 d9.5g71 f4.5g85 e10.5g53
+P|Jaren Jackson Jr.|UTA|NYK|12-31T02:00|v0.5d45 h0.5g65 g5.5g61 b3.5g65 f14.5 g4.5g72 f9.5g79 a9.5g73 e14.5g66 a12.5 e17.5 d14.5g75 d19 a11.5g60 a13.5d47 a7.5g82 b2.5g80 g6 p0.5g57 s1.5 q0.5g62 k10 j4.5 m2.5 o6.5 c0.5g82 c1.5 e18.5d45 n3.5 e16.5g54 r0.5g81 b4.5 f15.5d45 d17.5g58 r1.5g55 d12.5g82 e10.5g84 f13.5g55 f8.5g84
+P|Keyonte George|UTA|NYK|12-31T02:00|v0.5d45 h2.5d45 f20.5g83 f24.5g67 a17.5g56 f27.5 g9.5g79 a14.5g76 h1.5g69 e19.5g66 e15.5g84 e22.5 d24.5g80 c8.5 c7.5g63 b3.5 a18.5 b2.5g74 d31.5 a12.5g83 c6.5g77 d29.5g58 e21.5g56 t2.5d46 j5.5g56 k14.5 m4.5 n3.5 p0.5g60 o7 g10.5g66 l4 j6 i7.5 g12.5 g11.5g58 f26.5g55 d23.5g84
+P|Dean Wade|PHI|PHX|12-31T02:00|v0.5g60 b3.5g66 b4.5d47 b2.5g81 a5.5d45 b4 h0.5g69 e9.5 a4.5g53 a3.5g65 e8.5g59 d10.5 g5.5
+P|Tyrese Maxey|PHI|PHX|12-31T02:00|v0.5d45 h2.5 e30.5 f32.5 d36.5 f31.5g56 a19.5g83 e24.5g76 d29.5g78 f29.5g66 f24.5g83 a26.5 h1.5g76 c3.5g81 c4.5g68 b2.5g67 c5.5 a25.5g56 g7.5g69 b3.5 g8.5g58 d35.5g55 d27.5g83 e29.5g55 r1.5g60 q0.5d46 t2.5d45 j9.5 p0.5g74 i7.5 g6.5g81 g9.5 a21.5g75 e22.5g82
+P|Brandin Podziemski|GSW|HOU|12-31T03:00|v0.5g60 e19.5g61 d24.5g58 e14.5g84 h1.5g75 f19.5g61 f14.5g84 f21.5 b4.5 b3.5g65 c3.5g65 c4.5d47 a16.5 d25.5 d19.5g81 g9 b2.5g82 h2.5 c2.5g81 e21.5 e20.5g55 a13.5g69 a11.5g80 a15.5g58 a17.5d47 d23.5g62 p0.5g71 f20.5g55 g8.5g55 o6 l2.5d47 i7.5 k13.5g60 n2.5g59 g7.5g66 f22.5d45 m3 j6 k14 r1.5d46 g9.5d45 e22.5d45
+P|Marcus Smart|HOU|GSW|12-31T03:00|v0.5 c3.5g62 d14.5g70 e12.5g54 f13.5g58 e9.5g75 f9.5g82 b2.5g53 c4 h1.5g55 d17.5 g4.5g82 a9.5g56 f15.5d45 f14.5 e13 a10.5 c2.5g80 b1.5g78 h0.5g85 d18.5d46 d16.5g55 a5.5g82 a7.5g72 g6.5d46 g5.5g69 e11.5g61 d15.5g62 m1.5g60 s1.5g55 q0.5d45 p0.5g72 r0.5g84 r1.5g54 i5.5
+P|Jordan Walsh|BOS|CHI|12-31T01:10|b1.5g84
+P|Derrick White|BOS|CHI|12-31T01:10|b2.5g72 b3.5 c5 g8.5 j5 i6 g6.5g77 d16.5g84
+P|Josh Giddey|CHI|BOS|12-31T01:00|d19.5g76 c5.5g74 e14.5g67 a5.5g84 r0.5g68 b6.5 g14 g9.5g84 i4
+P|Alperen Şengün|HOU|GSW|12-31T03:00|e32.5 a23.5d47 d34.5g71 b7.5g69 g16.5 g14.5g67 e29.5g62 e24.5g80 a22.5 a15.5g85 c5.5g74 d39.5 c7.5d45 d29.5g84 d40.5d47 f24.5g76 a21.5g56 b9.5d46 c6.5g58 c4.5g84 b6.5g79 b8.5g58 f28.5g56 f30.5 e30.5g56 p0.5g66 g15.5g58 a17.5g77 h0.5g55 q0.5g60 r1.5g59 r0.5g85 v2.5 w7 c7 d38.5g54
+P|Amen Thompson|HOU|GSW|12-31T03:00|c3.5g71 a14.5g73 e19.5g79 b6.5g62 f22.5 a17.5 b7.5 b5.5g76 e25.5 g12.5 g9.5g77 d24.5g77 d30.5 f19.5g70 a12.5g83 p0.5g72 g10.5g68 f21.5g59 d28.5g60 k13 i1.5g60 o11 r1.5g55 n6.5 e24.5g58 r0.5g81 v2.5d45 w5 c4.5 j7 q0.5d47 a16.5g60 g11.5g58 d29.5g56 s1.5g56
+P|Svi Mykhailiuk|UTA|NYK|12-31T02:00|h0.5g83 a7.5 a4.5g76 a8.5d45 a6.5g60 b1.5g72 d12.5 r0.5g63 n0.5g59 a3.5g80 j2.5 d9.5g74 e8.5g64 s0.5g54 e10.5 e9.5g54 h1.5g54 f9.5 o1.5 p0.5 e5.5g83 b2.5
+P|Cam Thomas|UTA|NYK|12-31T02:00|d14.5g65 c1.5g77 e9.5g76 h0.5g74 f9.5g79 a12.5d46 d10.5g82 d16.5 e14 f14.5 g4.5g55 a11.5 c2.5g55 a7.5g76 a6.5g81 a10.5g59 f13.5g58 k8.5g60 o5 t1.5d45 i4.5 m2.5 d15.5g59 b1.5g61 k9.5 f15.5d46 e12.5g61 e7.5g84
+P|Jordan Goodwin|PHX|PHI|12-31T02:00|c1.5g65 d9.5g83 f10.5 h0.5g80 f9.5g59 a8.5 b3.5g67 b4.5 e9.5g74 e13.5 h1.5 g4.5g78 d15.5 d14.5g56 b2.5g82 a7.5g58 a5.5g73 g6.5g53 s0.5g55 o2.5 p0.5g63 k7 g5.5g67 d16.5d46 d13.5g63 a3.5g83 e12.5g54 i4.5 f11.5d45 e7.5g84 f6.5g80 f7.5g74
+P|Dejounte Murray|PHX|PHI|12-31T02:00|h0.5g71 c4 g7.5g58 b4 d15.5g84 d19.5g67 a9.5g79 a14 e18.5 e14.5g72 f18.5 f14.5g74 b3.5g57 d22.5 c2.5g80 b2.5g78 g8 e16.5g59 p0.5g71 s2.5d47 i3.5g54 k12.5 j5.5 o8 l1.5g55 c3.5g60 g8.5d47 g6.5g69 a8.5g85 d21.5g55 f17.5g54 a13.5g53 i4 g5.5g81 e12.5g82 f12.5g83
+P|Ryan Dunn|PHX|PHI|12-31T02:00|c1.5d45 b3.5g72 g6.5 b4.5g54 d12.5 a4.5g60 d9.5g67 e9.5g58 g4.5g75 h0.5g55 a5.5 f7.5 a6.5d47 s0.5 r1.5d45 n1.5 q0.5d46 j2.5d46 k5 t1.5 o2.5 e10.5 p0.5g56 c0.5g78 a3.5g77 f4.5g77 f6.5g55 g5.5g62 f5.5g63 d11.5g55 d10.5g62 b5 r0.5g76 b2.5g85
+P|Devin Booker|PHX|PHI|12-31T02:00|f29.5g73 a24.5g74 h1.5g72 f34.5 h2.5d46 c3.5g75 c4.5g56 e34.5d45 a29.5 e24.5g83 e29.5g67 e33.5 d34.5g68 d38.5 b3.5d46 d39.5d46 d29.5g83 a22.5g82 b1.5g84 b2.5g67 p0.5g55 g8.5 l6.5 s2.5g54 n7.5 t2.5g56 r0.5g72 m8.5 k23 g7.5g61 f33.5g54 g6.5g74 e31.5g56 d37.5g53 a27.5g58 j10.5 i7 c5 f26.5g84 g5.5g84
+P|Collin Gillespie|PHX|PHI|12-31T02:00|d14.5g65 g4.5g77 e9.5g74 c3.5 f9.5g77 a9.5g56 a10.5 h1.5g71 f13.5 d17.5 c2.5g68 a7.5g70 b2.5g59 b1.5g80 e13.5 l0.5d45 k8.5 m0.5 p0.5g62 a5.5g81 g5.5g63 e12.5g56 d15.5g59 f12.5g58 j3.5g53 h2.5d45 g6.5 d10.5g84 e7.5g84 f8.5g82 f14.5d46
+P|Oso Ighodaro|PHX|PHI|12-31T02:00|g4.5g79 c1.5g63 d9.5g72 d12.5 b3.5g70 e9.5g55 a4.5g60 b2.5g83 g6.5g55 b4.5 s0.5g62 n2.5d47 o4 m1.5 a5.5 e10.5 d11.5g55 f4.5g79 f7.5 d13.5d46 f6.5g59 d10.5g63 a3.5g74 g5.5g67 e8.5g63 v1.5d46 w3.5d46 g7 q0.5g56 r0.5g71 o3.5g56 e6.5g80
+P|Khaman Maluach|PHX|PHI|12-31T02:00|a8.5 e15.5 e14.5g58 f9.5 b5.5g74 d14.5g65 d17 g8.5 a5.5g77 b4.5g84 b6.5g59 a7.5g55 b7.5 k6 m1.5g58 j3.5 o5.5 q0.5g74 c0.5g65 g7.5g60 f8.5g59 d16.5g54 a4.5g82 g6.5g72 v2.5 w5 r1.5g53 n3.5d45 e11.5g79 d11.5g84 e10.5g84 e16.5d47
+P|Charles Bassey|GSW|HOU|12-31T03:00|b7.5g63 b9 e14.5g79 e19.5g53 e20.5 a11.5 a10.5g56 b5.5g83 b6.5g76 e21.5d47 a8.5g70 a7.5g79 g11.5 p0.5g53 f13.5 d23.5 l1.5d46 n4.5g54 q0.5g65 s1.5 n5 o8 r1.5g59 e18.5g58 r0.5g85 v2.5 w6.5 c1.5g56
+P|Gui Santos|GSW|HOU|12-31T03:00|e9.5g83 b3.5g63 a9.5g59 c2.5g58 d19.5d45 d14.5g74 f9.5g79 g4.5g84 b4.5d47 e15.5 h0.5g72 a10.5 f13.5 c1.5g79 d18.5 b2.5g81 g6.5g62 a6.5g80 a11.5d46 a7.5g74 f12.5g61 o4.5 r1.5d45 p0.5g60 n2.5 j4 e13.5g61 d16.5g61 l1.5d47 e14.5g53 r0.5g73 b4 g7.5 i4 j3.5g53 s1.5g54
+P|Will Richard|GSW|HOU|12-31T03:00|a7.5d46 g3.5g58 c1.5d45 b2.5 h0.5g63 d11.5 e9.5 a4.5g72 d9.5g59 a6.5 b1.5g72 e8.5g56 f7.5g56 a5.5g60 c0.5g79 p0.5g65 t1.5g60 r1.5d46 n1.5d46 k5.5 s0.5g56 a3.5g76 f8.5 f4.5g81 d8.5g67 f6.5g65 e7.5g65 j2.5
+P|Tari Eason|HOU|GSW|12-31T03:00|h1.5d45 a9.5g67 h0.5g78 b5.5g57 b3.5g84 e18.5 e14.5g71 e19.5d45 b4.5g74 b6.5d45 a11.5 a7.5g79 e17.5g55 w4.5 a10.5g60
+P|Brandon Williams|GSW|HOU|12-31T03:00|h0.5g65 c1.5g80 a9.5g77 a14.5d47 c2.5g58 e16.5 d14.5g76 d19.5 g4.5g63 f14.5g65 f17.5 a13.5 b1.5g71 a12.5g58 a8.5g83 e14.5g62 d17.5g62 o7 j4.5 n3.5 k10.5g54 m3.5g60 s1.5 i3.5 p0.5g64 g5.5 f15.5g58 e15.5g56 m4 o6.5g54 e17.5d45 l3 d20.5d46 b2.5 d18.5g56
+P|Reed Sheppard|HOU|GSW|12-31T03:00|c1.5g83 f9.5g83 f13.5g62 c2.5g63 g4.5g66 h1.5g67 d18.5 e9.5g80 e14.5 f15.5 a12.5 b1.5g75 a7.5g80 d15.5g65 h2.5 a9.5g68 d14.5g75 e13.5g58 q0.5d45 p0.5g81 r1.5g67 b2.5 f14.5g55 a11.5g57 d17.5g54 p1.5g53
+P|Georges Niang|GSW|HOU|12-31T03:00|a4.5g74 e9.5 h0.5g74 b2.5d46 b1.5g71 a7 a3.5g76 a6.5g55 e8.5g62 e10.5d46 d12.5 f9.5 s0.5g63 r0.5g56
+P|Isaac Okoro|CHI|BOS|12-31T01:00|b2.5 b1.5g71 f7.5g53 g3.5g56 f8.5
+P|Norman Powell|CHI|BOS|12-31T01:00|e21.5 b2.5 d23.5 d19.5g72 c1.5g60 a12.5g84 o8 l4
+P|Buddy Hield|CHI|BOS|12-31T01:10|i5 a6.5g56 a7.5
+P|Luke Kennard|PHX|PHI|12-31T02:00|h0.5g57 j1.5g58 n0.5g57 i2.5 k4 o1.5d45
+P|Al Horford|GSW|HOU|12-31T03:00|h0.5g69 b3.5g63 b2.5g79 b4.5d46
+P|Adem Bona|PHI|PHX|12-31T02:00|q1.5d45 p0.5g55 g7.5 d14.5 s0.5g58 r1.5g68 q0.5g78 b7.5
+P|Dominick Barlow|PHI|PHX|12-31T02:00|b3.5g71 a4.5g81 e9.5g76 e13.5 b2.5g84 a7.5g55 a5.5g76 a8.5 e7.5g84 e12.5g55 b4.5g53 g5.5 d13.5
+P|Anfernee Simons|PHI|PHX|12-31T02:00|h1.5g59 a8.5 a7.5g63 a5.5g76 a3.5g85 c1.5d46 f9.5g59 e11.5 p0.5d46 f10.5 d12.5
+P|Kentavious Caldwell-Pope|PHI|PHX|12-31T02:00|a5.5 h0.5g70 a4.5g59 a3.5g69
+
